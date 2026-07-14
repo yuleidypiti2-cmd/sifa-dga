@@ -1,0 +1,341 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   BASE — SIFA Dark Navy
+   dark mode siempre activo (class="dark" en <html>)
+   slate.950 = #081a33 | slate.900 = #0d2a53 | white = #f5f7f9 (paper)
+═══════════════════════════════════════════════════════════════════════════ */
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html {
+    font-family: 'Inter', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Fondo SIFA navy con gradientes radiales (como el HTML original) */
+  body {
+    margin: 0; padding: 0;
+    min-height: 100vh;
+    color: #c4d2e2;
+    background:
+      radial-gradient(1200px 600px at 80% -10%, #14365f 0%, transparent 55%),
+      radial-gradient(900px 500px at -10% 110%, #16431f 0%, transparent 50%),
+      linear-gradient(160deg, #081a33 0%, #0a2142 45%, #0a2a30 100%);
+    background-attachment: fixed;
+  }
+
+  /* Textura de puntos SIFA — esquina superior izquierda */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background-image: radial-gradient(rgba(255,255,255,0.045) 1px, transparent 1px);
+    background-size: 22px 22px;
+    -webkit-mask-image: linear-gradient(135deg, rgba(0,0,0,0.55) 0%, transparent 42%);
+    mask-image:         linear-gradient(135deg, rgba(0,0,0,0.55) 0%, transparent 42%);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   COMPONENTES
+═══════════════════════════════════════════════════════════════════════════ */
+@layer components {
+
+  /* ─── Botones ─────────────────────────────────────────────────────────── */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-md text-sm font-semibold
+           transition-all duration-150 select-none focus:outline-none focus-visible:ring-2
+           focus-visible:ring-offset-1 disabled:opacity-50 disabled:pointer-events-none cursor-pointer;
+  }
+  .btn-primary {
+    @apply btn px-4 py-2 text-white;
+    background: #6aa524;
+    box-shadow: 0 8px 18px rgba(106,165,36,0.38);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: #5a9120;
+    transform: translateY(-1px);
+    box-shadow: 0 12px 24px rgba(106,165,36,0.45);
+  }
+  .btn-primary:active:not(:disabled) { transform: scale(0.98); }
+
+  .btn-secondary {
+    @apply btn px-4 py-2 text-slate-200;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12);
+  }
+  .btn-secondary:hover { background: rgba(255,255,255,0.13); color: #fff; }
+
+  .btn-ghost {
+    @apply btn px-3 py-1.5;
+    color: #9fb0c2;
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,0.09); color: #dce6f2; }
+
+  .btn-danger { @apply btn bg-red-600 text-white px-4 py-2 hover:bg-red-700; }
+  .btn-sm  { @apply !px-3 !py-1.5 !text-xs; }
+  .btn-xs  { @apply !px-2 !py-1 !text-2xs; }
+  .btn-icon { @apply !p-2; }
+
+  /* ─── Tarjetas — papel SIFA sobre fondo navy ──────────────────────────── */
+  .card {
+    background: linear-gradient(180deg, #eef1f4 0%, #dfe5eb 100%);
+    border: 1px solid rgba(255,255,255,0.5);
+    border-radius: 18px;
+    box-shadow: 0 18px 40px -18px rgba(0,0,0,0.55);
+    color: #14233f;
+    position: relative;
+    z-index: 1;
+  }
+  .card-hover {
+    @apply card cursor-pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .card-hover:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 26px 50px -20px rgba(0,0,0,0.65);
+  }
+  .card-section { @apply card overflow-hidden; }
+
+  /* ─── Formularios (dentro de cards = fondo claro) ─────────────────────── */
+  .form-input {
+    @apply w-full rounded-md px-3 py-2 text-sm placeholder-slate-400 focus:outline-none transition-shadow duration-150;
+    background: #f2f5f7;
+    border: 1.5px solid #dbe2e9;
+    color: #14233f;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);
+  }
+  .form-input:focus {
+    border-color: #6aa524;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.05), 0 0 0 3px rgba(106,165,36,0.18);
+  }
+  .form-label  { @apply block text-xs font-semibold uppercase tracking-wide mb-1; color: #5b6b7e; }
+  .form-select { @apply form-input appearance-none; }
+  .form-group  { @apply space-y-1; }
+
+  /* ─── Tablas (dentro de cards) ────────────────────────────────────────── */
+  .tbl      { @apply w-full text-sm; }
+  .tbl-head { background: rgba(13,42,83,0.06); border-bottom: 1px solid #dfe7ee; }
+  .tbl-th   { @apply px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wide whitespace-nowrap; color: #5b6b7e; }
+  .tbl-td   { @apply px-4 py-3 text-sm align-middle; color: #14233f; }
+  .tbl-row  { border-bottom: 1px solid #e8edf2; transition: background 0.1s; }
+  .tbl-row:hover { background: rgba(106,165,36,0.04); }
+
+  /* ─── Badges ──────────────────────────────────────────────────────────── */
+  .badge { @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold whitespace-nowrap; }
+
+  /* Badges: casi todos los usos en la app quedan dentro de .card/.card-section,
+     que SIEMPRE tienen fondo claro (ver .card arriba) sin importar el modo oscuro.
+     Por eso estos colores son fijos (sin variantes dark:) y de alto contraste sobre claro. */
+  .badge-blue   { background: #dbeafe; color: #1d4ed8; border: 1px solid #93c5fd; @apply badge; }
+  .badge-green  { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; @apply badge; }
+  .badge-yellow { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; @apply badge; }
+  .badge-red    { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; @apply badge; }
+  .badge-gray   { background: #e2e8f0; color: #334155; border: 1px solid #cbd5e1; @apply badge; }
+  .badge-navy   { background: #6aa524; color: #fff; @apply badge; }
+  .badge-orange { background: #ffedd5; color: #9a3412; border: 1px solid #fdba74; @apply badge; }
+  .badge-purple { background: #ede9fe; color: #5b21b6; border: 1px solid #c4b5fd; @apply badge; }
+
+  /* Badges para el interior de tarjetas (fondo claro) */
+  .risk-alto    { @apply badge bg-red-100 text-red-800 border border-red-200; }
+  .risk-medio   { @apply badge bg-amber-100 text-amber-800 border border-amber-200; }
+  .risk-bajo    { @apply badge bg-emerald-100 text-emerald-800 border border-emerald-200; }
+  .risk-ok      { @apply badge bg-blue-100 text-blue-800 border border-blue-200; }
+
+  /* ─── Tabs ────────────────────────────────────────────────────────────── */
+  .tabs { @apply flex overflow-x-auto; border-bottom: 1px solid #dfe7ee; }
+  .tab  {
+    @apply px-4 py-2.5 text-sm font-medium border-b-2 border-transparent cursor-pointer
+           transition-colors duration-150 whitespace-nowrap select-none flex-shrink-0;
+    color: #8a98a8;
+  }
+  .tab:hover { color: #14233f; border-color: #bcc8d3; }
+  .tab-active {
+    @apply px-4 py-2.5 text-sm font-semibold border-b-2 cursor-pointer whitespace-nowrap select-none flex-shrink-0;
+    color: #6aa524;
+    border-color: #6aa524;
+  }
+
+  /* ─── Layout ──────────────────────────────────────────────────────────── */
+  .page-header {
+    @apply flex items-center justify-between flex-wrap gap-3 flex-shrink-0;
+    padding: 18px 24px;
+    border-bottom: 1px solid #1b3c6b;
+    background: rgba(10,33,66,0.7);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .page-title   { font-size: 15px; font-weight: 800; color: #fff; letter-spacing: 0.3px; }
+  .section-title { font-size: 13px; font-weight: 700; color: #dce6f2; }
+  .page-body    { @apply p-6 space-y-5; }
+
+  /* ─── Sidebar items ───────────────────────────────────────────────────── */
+  .nav-item {
+    @apply w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium cursor-pointer select-none transition-all duration-150;
+    color: #9fb0c2;
+  }
+  .nav-item:hover { background: rgba(106,165,36,0.14); color: #cfe6b0; }
+  .nav-item-active {
+    @apply w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm font-bold cursor-pointer select-none;
+    background: rgba(106,165,36,0.22);
+    color: #cfe6b0;
+    box-shadow: inset 2px 0 0 #6aa524;
+  }
+  .nav-section {
+    @apply px-3 pt-4 pb-1 text-2xs font-bold uppercase tracking-widest select-none;
+    color: rgba(106,165,36,0.5);
+  }
+  .nav-subheader {
+    @apply px-3 pt-2.5 pb-1 text-2xs font-semibold uppercase tracking-wide select-none;
+    color: rgba(159,176,194,0.55);
+  }
+
+  /* ─── Skeleton ────────────────────────────────────────────────────────── */
+  .skeleton { background: rgba(255,255,255,0.07); @apply rounded animate-skeleton; }
+
+  /* ─── Stat cards ──────────────────────────────────────────────────────── */
+  .stat-card { @apply card p-5 flex items-start gap-4; }
+  .stat-icon { @apply w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0; }
+
+  /* ─── Card header (dentro de card — fondo claro) ─────────────────────── */
+  .card-header { @apply px-5 py-3.5 flex items-center justify-between gap-3; border-bottom: 1px solid #dfe7ee; }
+
+  /* ─── Field rows (dentro de cards) ───────────────────────────────────── */
+  .field-row   { @apply flex gap-4 py-2.5 last:border-0; border-bottom: 1px solid #e8edf2; }
+  .field-label { @apply text-xs w-44 flex-shrink-0 mt-0.5 font-medium; color: #8a98a8; }
+  .field-value { @apply text-sm font-semibold; color: #14233f; }
+
+  /* ─── Verification cards ──────────────────────────────────────────────── */
+  .verif-card    { @apply p-4 rounded-lg border-l-4 flex items-start gap-3; }
+  .verif-ok      { @apply verif-card bg-emerald-50 border-l-emerald-400; }
+  .verif-alert   { @apply verif-card bg-amber-50 border-l-amber-400; }
+  .verif-critical{ @apply verif-card bg-red-50 border-l-red-400; }
+
+  /* ─── Alerts ──────────────────────────────────────────────────────────── */
+  .alert         { @apply flex items-start gap-3 rounded-lg p-4 text-sm; }
+  .alert-info    { @apply alert bg-blue-50 text-blue-800 border border-blue-200; }
+  .alert-warn    { @apply alert bg-amber-50 text-amber-800 border border-amber-200; }
+  .alert-error   { @apply alert bg-red-50 text-red-800 border border-red-200; }
+  .alert-success { @apply alert bg-emerald-50 text-emerald-800 border border-emerald-200; }
+
+  /* ─── Progress ────────────────────────────────────────────────────────── */
+  .progress-bar-track { @apply h-1.5 rounded-full overflow-hidden; background: rgba(255,255,255,0.12); }
+  .progress-bar-fill  { height: 100%; background: #6aa524; border-radius: 999px; @apply animate-progress-fill; }
+
+  /* ─── Breadcrumb ──────────────────────────────────────────────────────── */
+  .breadcrumb      { @apply flex items-center gap-1.5 text-xs; color: #7a90a4; }
+  .breadcrumb-sep  { color: rgba(255,255,255,0.18); }
+  .breadcrumb-link { @apply cursor-pointer transition-colors; }
+  .breadcrumb-link:hover { color: #7cb518; }
+
+  /* ─── Pagination ──────────────────────────────────────────────────────── */
+  .page-btn { @apply w-8 h-8 flex items-center justify-center rounded-md text-sm font-medium transition-colors; color: #9fb0c2; }
+  .page-btn:hover { background: rgba(255,255,255,0.09); color: #fff; }
+  .page-btn-active { @apply w-8 h-8 flex items-center justify-center rounded-md text-sm font-bold text-white; background: #6aa524; }
+
+  /* ─── Toggle ──────────────────────────────────────────────────────────── */
+  .toggle { @apply relative inline-flex items-center cursor-pointer; }
+  .toggle-track {
+    @apply w-9 h-5 rounded-full peer transition-colors;
+    background: rgba(255,255,255,0.15);
+  }
+  .toggle-track::after { content:''; @apply absolute top-0.5 left-0.5 bg-white rounded-full h-4 w-4 transition-transform; }
+  input:checked ~ .toggle-track { background: #6aa524; }
+  input:checked ~ .toggle-track::after { transform: translateX(16px); }
+
+  /* ─── Timeline ────────────────────────────────────────────────────────── */
+  .timeline-item { @apply flex gap-4 pb-4 relative; }
+  .timeline-dot  { width:8px; height:8px; border-radius:50%; background:#6aa524; margin-top:6px; flex-shrink:0; position:relative; z-index:10; }
+  .timeline-line { @apply absolute left-0.5 top-4 bottom-0 w-px; background: rgba(106,165,36,0.22); }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   UTILIDADES GLOBALES — override de colores de texto de Tailwind
+   para elementos que aparecen FUERA de cards (directamente sobre navy)
+═══════════════════════════════════════════════════════════════════════════ */
+@layer utilities {
+  /* Texto sobre fondo navy oscuro */
+  .text-slate-800 { color: #dce6f2 !important; }
+  .text-slate-700 { color: #c4d4e8 !important; }
+  .text-slate-600 { color: #9fb0c2 !important; }
+  .text-slate-500 { color: #8a98a8 !important; }
+  .text-slate-400 { color: #7a8a98 !important; }
+  .text-slate-300 { color: #bcd0e6 !important; }
+  .text-slate-200 { color: #d4e2f0 !important; }
+  .text-slate-100 { color: #e8f0f8 !important; }
+
+  /* Pero dentro de .card (y .card-hover/.card-section/.stat-card, que aplican los mismos estilos vía
+     @apply pero no llevan el token de clase literal "card") forzamos los colores de ink */
+  .card .text-slate-800, .card .text-slate-700,
+  .card-hover .text-slate-800, .card-hover .text-slate-700,
+  .card-section .text-slate-800, .card-section .text-slate-700,
+  .stat-card .text-slate-800, .stat-card .text-slate-700 { color: #14233f !important; }
+  .card .text-slate-600, .card-hover .text-slate-600, .card-section .text-slate-600, .stat-card .text-slate-600 { color: #2e4a68 !important; }
+  .card .text-slate-500, .card-hover .text-slate-500, .card-section .text-slate-500, .stat-card .text-slate-500 { color: #5b6b7e !important; }
+  .card .text-slate-400, .card-hover .text-slate-400, .card-section .text-slate-400, .stat-card .text-slate-400 { color: #8a98a8 !important; }
+  .card .text-slate-300, .card-hover .text-slate-300, .card-section .text-slate-300, .stat-card .text-slate-300 { color: #bbc8d4 !important; }
+  .card .text-slate-200, .card-hover .text-slate-200, .card-section .text-slate-200, .stat-card .text-slate-200 { color: #c8d5e2 !important; }
+  .card .text-slate-100, .card-hover .text-slate-100, .card-section .text-slate-100, .stat-card .text-slate-100 { color: #dfe7ee !important; }
+  .card .section-title, .card-hover .section-title, .card-section .section-title, .stat-card .section-title { color: #14233f !important; }
+
+  /* Ahora que el modo oscuro está permanentemente activo, las variantes dark:text-slate-*
+     (pensadas para el shell navy, no para dentro de tarjetas "papel") necesitan el mismo
+     override de ink, mapeadas al mismo tono que su clase base emparejada (ver convención
+     text-slate-N dark:text-slate-M usada en el resto del código).
+     Usamos selectores de atributo (en vez de .dark\:text-slate-N) porque Tailwind detecta
+     selectores de clase escritos aquí y genera su propia variante :is(.dark *) más específica,
+     que ganaría por especificidad aunque ambas reglas usen !important. */
+  html.dark .card [class*="dark:text-slate-100"], html.dark .card-hover [class*="dark:text-slate-100"], html.dark .card-section [class*="dark:text-slate-100"], html.dark .stat-card [class*="dark:text-slate-100"],
+  html.dark .card [class*="dark:text-slate-200"], html.dark .card-hover [class*="dark:text-slate-200"], html.dark .card-section [class*="dark:text-slate-200"], html.dark .stat-card [class*="dark:text-slate-200"] { color: #14233f !important; }
+  html.dark .card [class*="dark:text-slate-300"], html.dark .card-hover [class*="dark:text-slate-300"], html.dark .card-section [class*="dark:text-slate-300"], html.dark .stat-card [class*="dark:text-slate-300"] { color: #2e4a68 !important; }
+  html.dark .card [class*="dark:text-slate-400"], html.dark .card-hover [class*="dark:text-slate-400"], html.dark .card-section [class*="dark:text-slate-400"], html.dark .stat-card [class*="dark:text-slate-400"] { color: #5b6b7e !important; }
+  html.dark .card [class*="dark:text-slate-500"], html.dark .card-hover [class*="dark:text-slate-500"], html.dark .card-section [class*="dark:text-slate-500"], html.dark .stat-card [class*="dark:text-slate-500"] { color: #8a98a8 !important; }
+  html.dark .card [class*="dark:text-slate-600"], html.dark .card-hover [class*="dark:text-slate-600"], html.dark .card-section [class*="dark:text-slate-600"], html.dark .stat-card [class*="dark:text-slate-600"] { color: #bbc8d4 !important; }
+
+  /* Mismo caso con dark:text-teal-300 (items completados de la Ruta de Inducción, Dashboard.tsx) */
+  html.dark .card [class*="dark:text-teal-300"], html.dark .card-hover [class*="dark:text-teal-300"], html.dark .card-section [class*="dark:text-teal-300"], html.dark .stat-card [class*="dark:text-teal-300"] { color: #0f766e !important; }
+
+  /* Texto verde SIFA */
+  .text-dga-blue, .dark\:text-blue-400, .text-blue-400 { color: #7cb518 !important; }
+  .dark\:text-blue-300 { color: #9fd455 !important; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   SCROLLBAR — estilo SIFA
+═══════════════════════════════════════════════════════════════════════════ */
+::-webkit-scrollbar        { width: 5px; height: 5px; }
+::-webkit-scrollbar-track  { background: transparent; }
+::-webkit-scrollbar-thumb  { background: #1b3c6b; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #6aa524; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   PRINT
+═══════════════════════════════════════════════════════════════════════════ */
+@media print {
+  .no-print  { display: none !important; }
+  .print-full { width: 100% !important; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   ACCESIBILIDAD — respeta prefers-reduced-motion desactivando/acortando
+   toda animación y transición del sitio (incluye las nuevas del Dashboard:
+   stagger de entrada, slide-in, barras que crecen, conteo, pulso, expand).
+═══════════════════════════════════════════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
