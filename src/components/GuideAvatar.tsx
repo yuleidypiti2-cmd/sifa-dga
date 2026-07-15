@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { X, ChevronDown, HelpCircle, Send, Loader2 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { getSimulatedReply } from '../lib/simulatedAssistant';
+import { searchKnowledge } from '../lib/knowledge';
 import type { PageKey } from './Layout';
 
 interface ChatMessage { role: 'user' | 'assistant'; content: string; }
@@ -24,7 +25,10 @@ de forma clara, breve y profesional. Si no sabes algo con certeza, dilo en vez d
 // visitante (DevTools/Network). Es un fallback SOLO para la demo presencial del viernes, mientras
 // la Edge Function de Supabase (que sí mantiene la clave server-side) no esté desplegada.
 // Usar una clave con límite de gasto bajo y revocarla/rotarla después de la presentación.
-async function callAnthropicDirect(messages: ChatMessage[], page: PageKey, apiKey: string): Promise<string> {
+async function callAnthropicDirect(messages: ChatMessage[], page: PageKey, apiKey: string, knowledgeContext: string): Promise<string> {
+  const contextBlock = knowledgeContext
+    ? `\n\nInformación de referencia de la plataforma SIFA (úsala para responder si aplica a la pregunta):\n${knowledgeContext}`
+    : '';
   const res = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: {
@@ -36,7 +40,7 @@ async function callAnthropicDirect(messages: ChatMessage[], page: PageKey, apiKe
     body: JSON.stringify({
       model: 'claude-haiku-4-5-20251001',
       max_tokens: 700,
-      system: `${SYSTEM_PROMPT}\n\nEl usuario está actualmente en la página "${page}" de la plataforma.`,
+      system: `${SYSTEM_PROMPT}\n\nEl usuario está actualmente en la página "${page}" de la plataforma.${contextBlock}`,
       messages: messages.map((m) => ({ role: m.role, content: m.content })),
     }),
   });
@@ -168,11 +172,16 @@ export default function GuideAvatar({ page, userName }: Props) {
     setMessages(nextMessages);
     setInput('');
     setSending(true);
+    // Base de conocimiento (assistant_knowledge, búsqueda de texto completo) — se consulta
+    // primero para que cualquiera de las 3 capas de respuesta pueda usar el contenido cargado.
+    const matches = await searchKnowledge(text);
+    const knowledgeContext = matches.map((m) => `${m.title}: ${m.content}`).join('\n\n');
+    const knowledgeFallback = matches.length > 0 ? matches[0].content : getSimulatedReply(text);
     try {
       let reply: string;
       try {
         const { data, error } = await supabase.functions.invoke('dga-assistant', {
-          body: { messages: nextMessages, page },
+          body: { messages: nextMessages, page, context: knowledgeContext },
         });
         if (error) throw error;
         if (data?.error) throw new Error(data.error);
@@ -181,17 +190,18 @@ export default function GuideAvatar({ page, userName }: Props) {
         // Fallback 1 SOLO demo: Edge Function no desplegada. Ver advertencia en callAnthropicDirect().
         const directKey = import.meta.env.VITE_ANTHROPIC_API_KEY as string | undefined;
         if (directKey) {
-          reply = await callAnthropicDirect(nextMessages, page, directKey);
+          reply = await callAnthropicDirect(nextMessages, page, directKey, knowledgeContext);
         } else {
-          // Fallback 2: sin backend ni clave — respuestas simuladas locales, sin red.
-          reply = getSimulatedReply(text);
+          // Fallback 2: sin backend ni clave — usa el mejor documento de la base de conocimiento,
+          // o si no hay ninguno relevante, respuestas simuladas locales por palabra clave.
+          reply = knowledgeFallback;
         }
       }
       setMessages([...nextMessages, { role: 'assistant', content: reply }]);
     } catch {
       // Ni la Edge Function ni el fallback directo respondieron (ej. directKey inválida/expirada);
-      // igual devolvemos una respuesta simulada en vez de mostrar un error al usuario en la demo.
-      setMessages([...nextMessages, { role: 'assistant', content: getSimulatedReply(text) }]);
+      // igual devolvemos una respuesta de la base de conocimiento o simulada, no un error.
+      setMessages([...nextMessages, { role: 'assistant', content: knowledgeFallback }]);
     } finally {
       setSending(false);
     }

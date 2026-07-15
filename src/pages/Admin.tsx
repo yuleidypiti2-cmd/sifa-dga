@@ -1,15 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Users, BookOpen, Monitor, Library, Bell, BarChart2,
   Plus, Edit2, Trash2, Search, CheckCircle,
-  Award, FileText, UserCheck, TrendingUp, X
+  Award, FileText, UserCheck, TrendingUp, X, Bot, Upload
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../components/Toast';
+import { listKnowledge, addKnowledge, deleteKnowledge, type KnowledgeEntry } from '../lib/knowledge';
 import type { UserProfile, Course } from '../types';
 
-type Section = 'overview' | 'collaborators' | 'courses' | 'library' | 'notifications';
+type Section = 'overview' | 'collaborators' | 'courses' | 'library' | 'notifications' | 'knowledge';
 
 /* ─── 12 demo collaborators across 6 areas ──────────────────────────────────── */
 interface DemoUser {
@@ -60,6 +61,7 @@ export default function Admin() {
     { key: 'courses' as Section, label: 'Cursos', icon: BookOpen },
     { key: 'library' as Section, label: 'Biblioteca', icon: Library },
     { key: 'notifications' as Section, label: 'Notificaciones', icon: Bell },
+    { key: 'knowledge' as Section, label: 'Inspectora DGA', icon: Bot },
   ];
 
   return (
@@ -115,6 +117,7 @@ export default function Admin() {
           {section === 'courses' && <AdminCourses />}
           {section === 'library' && <AdminLibrary />}
           {section === 'notifications' && <AdminNotifications />}
+          {section === 'knowledge' && <AdminKnowledge />}
         </div>
       </div>
     </div>
@@ -573,6 +576,138 @@ function AdminLibrary() {
       <h3 className="font-semibold text-slate-700 dark:text-slate-200 mb-1">Gestión de Biblioteca</h3>
       <p className="text-sm text-slate-500 dark:text-slate-400">Gestión de documentos y recursos disponibles.</p>
       <button onClick={() => showToast('Subida de documentos disponible en el panel completo (demo)')} className="btn-primary mt-4 flex items-center gap-2 mx-auto"><Plus className="w-4 h-4" /> Subir documento</button>
+    </div>
+  );
+}
+
+/* ─── Base de conocimiento de la Inspectora DGA ─────────────────────────────── */
+function AdminKnowledge() {
+  const { isDemo } = useAuth();
+  const { showToast, toast } = useToast();
+  const [entries, setEntries] = useState<KnowledgeEntry[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [title, setTitle] = useState('');
+  const [content, setContent] = useState('');
+  const [saving, setSaving] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const load = () => {
+    listKnowledge().then((data) => {
+      setEntries(data);
+      setLoading(false);
+    });
+  };
+  useEffect(() => { load(); }, []);
+
+  const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      setContent(String(reader.result ?? ''));
+      setTitle((prev) => prev || file.name.replace(/\.(txt|md)$/i, ''));
+    };
+    reader.readAsText(file);
+  };
+
+  const handleAdd = async () => {
+    if (!title.trim() || !content.trim()) return;
+    if (isDemo) {
+      showToast('Agregar documentos requiere iniciar sesión con una cuenta admin real (no demo)', 'error');
+      return;
+    }
+    setSaving(true);
+    const { error } = await addKnowledge(title.trim(), content.trim());
+    setSaving(false);
+    if (error) {
+      showToast('No se pudo guardar el documento: ' + error.message, 'error');
+      return;
+    }
+    setTitle('');
+    setContent('');
+    if (fileInputRef.current) fileInputRef.current.value = '';
+    showToast('Documento agregado a la base de conocimiento de la Inspectora DGA');
+    load();
+  };
+
+  const handleDelete = async (id: string) => {
+    if (isDemo) {
+      showToast('Eliminar documentos requiere iniciar sesión con una cuenta admin real (no demo)', 'error');
+      return;
+    }
+    await deleteKnowledge(id);
+    showToast('Documento eliminado');
+    load();
+  };
+
+  return (
+    <div className="space-y-4">
+      {toast}
+      <div className="card p-5">
+        <h3 className="section-title mb-1">Alimentar a la Inspectora DGA</h3>
+        <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">
+          Agrega documentos de referencia (pega el texto o sube un archivo .txt / .md). La Inspectora DGA
+          (el asistente flotante de la plataforma) los usa para responder con mayor precisión a preguntas
+          de colaboradores y contribuyentes.
+        </p>
+        <div className="space-y-3">
+          <input
+            className="form-input w-full"
+            placeholder="Título del documento (ej. Reglamento de Zonas Francas)"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+          />
+          <textarea
+            className="form-input w-full"
+            rows={6}
+            placeholder="Contenido del documento..."
+            value={content}
+            onChange={(e) => setContent(e.target.value)}
+          />
+          <div className="flex items-center gap-3 flex-wrap">
+            <label className="btn-secondary text-sm flex items-center gap-1.5 cursor-pointer">
+              <Upload className="w-4 h-4" /> Subir archivo (.txt, .md)
+              <input ref={fileInputRef} type="file" accept=".txt,.md" className="hidden" onChange={handleFile} />
+            </label>
+            <button
+              onClick={handleAdd}
+              disabled={saving || !title.trim() || !content.trim()}
+              className="btn-primary text-sm flex items-center gap-1.5 disabled:opacity-50"
+            >
+              <Plus className="w-4 h-4" /> {saving ? 'Guardando...' : 'Agregar a la base de conocimiento'}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="card overflow-hidden">
+        <div className="p-4 border-b border-dga-border dark:border-slate-700 flex items-center justify-between">
+          <h3 className="section-title">Documentos cargados</h3>
+          <span className="text-xs text-slate-500 dark:text-slate-400">{entries.length} documentos</span>
+        </div>
+        {loading ? (
+          <div className="text-slate-400 text-sm p-4">Cargando...</div>
+        ) : entries.length === 0 ? (
+          <div className="text-slate-400 text-sm p-6 text-center">Aún no hay documentos cargados.</div>
+        ) : (
+          <div className="divide-y divide-dga-border dark:divide-slate-700">
+            {entries.map((e) => (
+              <div key={e.id} className="p-4 flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="text-sm font-medium text-slate-700 dark:text-slate-200">{e.title}</div>
+                  <div className="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">{e.content}</div>
+                </div>
+                <button
+                  onClick={() => handleDelete(e.id)}
+                  className="p-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-400 hover:text-red-500 flex-shrink-0"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
