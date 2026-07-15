@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Eye, EyeOff, AlertCircle, Hash, Users, GraduationCap, BarChart2, Award, Library, ArrowLeft } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { asset } from '../lib/media';
 
 type Mode = 'login' | 'signup';
 
@@ -20,12 +21,27 @@ const STATS = [
   { label: 'Horas de capacitación', value: '18,450' },
 ];
 
-/* ─── logo SIFA — imagen completa (ícono + wordmark + subtítulo) en placa oscura ─── */
-function SifaLogoBadge({ width = 340, radius = 20, padding = '18px 28px' }: { width?: number; radius?: number; padding?: string }) {
+/* ─── logo SIFA — imagen completa (ícono + wordmark + subtítulo) ───────────
+   `blend`: usa mix-blend-mode "screen" para que el fondo oscuro del PNG se
+   funda con el fondo oscuro de la página (sin necesitar una versión con
+   transparencia real) — pensado para usarse sobre fondos oscuros/de color.
+   Sin `blend`, se muestra en una placa oscura sólida — para usarse sobre
+   fondos claros (ej. la tarjeta blanca del formulario), donde blend con
+   blanco haría desaparecer todo el logo. ─────────────────────────────── */
+function SifaLogoBadge({ width = 340, radius = 20, padding = '18px 28px', blend = false }: { width?: number; radius?: number; padding?: string; blend?: boolean }) {
+  if (blend) {
+    return (
+      <img
+        src={asset('/sifa-logo-full.png')}
+        alt="SIFA — Sistema Integral de Formación Aduanera"
+        style={{ width, maxWidth: '80vw', height: 'auto', display: 'block', mixBlendMode: 'screen' }}
+      />
+    );
+  }
   return (
     <div style={{ background: '#050b1a', borderRadius: radius, padding, boxShadow: '0 10px 30px rgba(0,0,0,0.4)', display: 'inline-flex' }}>
       <img
-        src="/sifa-logo-full.png"
+        src={asset('/sifa-logo-full.png')}
         alt="SIFA — Sistema Integral de Formación Aduanera"
         style={{ width, maxWidth: '80vw', height: 'auto', display: 'block' }}
       />
@@ -41,7 +57,7 @@ function LandingView({ onEnter }: { onEnter: () => void }) {
     <div className="flex-1 flex flex-col animate-fade-in">
       {/* ── Bloque superior centrado ── */}
       <div className="flex-1 flex flex-col items-center justify-center text-center px-6" style={{ paddingBottom: 24 }}>
-        <SifaLogoBadge width={340} />
+        <SifaLogoBadge width={340} blend />
 
         {/* Línea decorativa con punto naranja */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '18px 0', width: 220 }}>
@@ -170,9 +186,9 @@ export default function AuthPage() {
   return (
     <div className="min-h-screen relative overflow-hidden" style={{
       background: [
-        'radial-gradient(1200px 600px at 80% -10%, #14365f 0%, transparent 55%)',
-        'radial-gradient(900px 500px at -10% 110%, #16431f 0%, transparent 50%)',
-        'linear-gradient(160deg, #081a33 0%, #0a2142 45%, #0a2a30 100%)',
+        'radial-gradient(1200px 600px at 80% 110%, #14365f 0%, transparent 55%)',
+        'radial-gradient(900px 500px at -10% -10%, #16431f 0%, transparent 50%)',
+        'linear-gradient(160deg, #0a2a30 0%, #0a2142 55%, #081a33 100%)',
       ].join(','),
     }}>
 
@@ -180,20 +196,20 @@ export default function AuthPage() {
       <div className="absolute inset-0 pointer-events-none" style={{
         backgroundImage: 'radial-gradient(rgba(255,255,255,0.045) 1px, transparent 1px)',
         backgroundSize: '22px 22px',
-        WebkitMaskImage: 'linear-gradient(135deg, rgba(0,0,0,0.55) 0%, transparent 42%)',
-        maskImage:        'linear-gradient(135deg, rgba(0,0,0,0.55) 0%, transparent 42%)',
+        WebkitMaskImage: 'linear-gradient(315deg, rgba(0,0,0,0.55) 0%, transparent 42%)',
+        maskImage:        'linear-gradient(315deg, rgba(0,0,0,0.55) 0%, transparent 42%)',
+      }} />
+
+      {/* ── franja verde diagonal (arriba) ── */}
+      <div className="absolute inset-0 pointer-events-none" style={{
+        background: 'linear-gradient(135deg, #6aa524, #3c611a)',
+        clipPath: 'polygon(0 0%, 100% 0%, 100% 58%, 0 36%)',
       }} />
 
       {/* ── cinta diagonal — acento brillante ── */}
       <div className="absolute inset-0 pointer-events-none" style={{
         background: '#7cb518',
-        clipPath: 'polygon(0 60%, 100% 38%, 100% 42%, 0 64%)',
-      }} />
-
-      {/* ── franja verde diagonal (segundo tono, más oscuro) ── */}
-      <div className="absolute inset-0 pointer-events-none" style={{
-        background: 'linear-gradient(135deg, #6aa524, #3c611a)',
-        clipPath: 'polygon(0 64%, 100% 42%, 100% 100%, 0 100%)',
+        clipPath: 'polygon(0 36%, 100% 58%, 100% 62%, 0 40%)',
       }} />
 
       {/* ══════════════════════════════════════════════

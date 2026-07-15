@@ -6,6 +6,7 @@ import GuideAvatar from './components/GuideAvatar';
 import { Sidebar, Topbar } from './components/Layout';
 import type { PageKey } from './components/Layout';
 import { supabase } from './lib/supabase';
+import { asset } from './lib/media';
 
 // Code-splitting: cada página se descarga solo cuando el usuario navega a ella,
 // en vez de ir todas en el bundle inicial (bajó ~750KB del chunk principal).
@@ -107,7 +108,7 @@ function AppContent() {
     return (
       <div className="min-h-screen flex items-center justify-center" style={{ background: 'linear-gradient(135deg, #001740 0%, #003087 100%)' }}>
         <div className="text-center">
-          <img src="/sifa-logo-full.png" alt="SIFA" style={{ width: 220, maxWidth: '70vw', height: 'auto', margin: '0 auto 20px' }} />
+          <img src={asset('/sifa-logo-full.png')} alt="SIFA" style={{ width: 220, maxWidth: '70vw', height: 'auto', margin: '0 auto 20px' }} />
           <div className="w-12 h-12 rounded-full border-4 border-white/20 border-t-white animate-spin-slow mx-auto mb-4" />
           <p className="text-white/60 text-sm">Cargando sistema DGA...</p>
         </div>

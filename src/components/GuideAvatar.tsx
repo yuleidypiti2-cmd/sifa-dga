@@ -3,6 +3,7 @@ import { X, ChevronDown, HelpCircle, Send, Loader2 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { getSimulatedReply } from '../lib/simulatedAssistant';
 import { searchKnowledge } from '../lib/knowledge';
+import { asset } from '../lib/media';
 import type { PageKey } from './Layout';
 
 interface ChatMessage { role: 'user' | 'assistant'; content: string; }
@@ -225,7 +226,7 @@ export default function GuideAvatar({ page, userName }: Props) {
             style={{ background: 'linear-gradient(135deg, #001740 0%, #003087 100%)' }}
           >
             <div className="w-11 h-11 rounded-full bg-white/20 border-2 border-white/40 overflow-hidden flex-shrink-0">
-              <img src="/inspector-avatar.png" alt="Inspector DGA" className="w-full h-full object-cover" />
+              <img src={asset('/inspector-avatar.png')} alt="Inspector DGA" className="w-full h-full object-cover" />
             </div>
             <div className="flex-1 min-w-0">
               <div className="text-white text-xs font-bold leading-tight">Inspector DGA</div>
@@ -326,7 +327,7 @@ export default function GuideAvatar({ page, userName }: Props) {
           {open ? (
             <ChevronDown className="w-5 h-5 text-white" />
           ) : (
-            <img src="/inspector-avatar.png" alt="Inspector DGA" className="w-full h-full object-cover" />
+            <img src={asset('/inspector-avatar.png')} alt="Inspector DGA" className="w-full h-full object-cover" />
           )}
         </button>
       </div>

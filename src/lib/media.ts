@@ -1,6 +1,20 @@
 import { supabase } from './supabase';
 
 /* ══════════════════════════════════════════════════════════════════════════
+   RUTAS DE ARCHIVOS ESTÁTICOS (public/) — GitHub Pages sirve el sitio bajo
+   /sifa-dga/, no en la raíz del dominio. Una ruta absoluta escrita a mano
+   como "/logo.png" apunta a la raíz del dominio y da 404 en producción
+   (funciona solo en local, donde el dev server sí corre en la raíz). Usa
+   siempre asset() para construir la ruta con el prefijo correcto en ambos
+   entornos — nunca un string "/algo.png" directo en el JSX.
+══════════════════════════════════════════════════════════════════════════ */
+export function asset(path: string): string {
+  const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL.slice(0, -1) : import.meta.env.BASE_URL;
+  const p = path.startsWith('/') ? path : `/${path}`;
+  return `${base}${p}`;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
    VIDEOS DE CAPACITACIÓN — convención de nombres y URLs (Supabase Storage)
 
    Bucket público único para todos los videos de todas las áreas: "videos".

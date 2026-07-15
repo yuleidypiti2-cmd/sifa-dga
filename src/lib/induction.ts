@@ -1,5 +1,5 @@
 import { usePersistedState } from './usePersistedState';
-import { videoFileName, videoPublicUrl } from './media';
+import { videoFileName, videoPublicUrl, asset } from './media';
 
 /* ══════════════════════════════════════════════════════════════════════════
    INDUCCIÓN GENERAL DGA — Parte A, obligatoria para todo colaborador antes
@@ -67,7 +67,7 @@ export const INDUCTION_TOPICS: InductionTopic[] = [
     summary: 'Un mensaje de bienvenida de la Dirección General de Aduanas al nuevo colaborador del Puerto Multimodal Caucedo.',
     // Servido desde public/videos/ (sin Supabase Storage configurado aún). Cuando
     // se suba el archivo real al bucket "videos", volver a inductionVideoUrl(1, 'bienvenida').
-    video_url: '/videos/induccion-01-bienvenida.mp4',
+    video_url: asset('/videos/induccion-01-bienvenida.mp4'),
   },
   {
     id: 'que-es-sifa',
@@ -90,7 +90,7 @@ export const INDUCTION_TOPICS: InductionTopic[] = [
     summary: 'El BL (Conocimiento de Embarque) es uno de los documentos más importantes del proceso aduanero: acredita quién puede retirar la carga en el puerto de destino.',
     // Servido desde public/videos/ (sin Supabase Storage configurado aún). Cuando
     // se suba el archivo real al bucket "videos", volver a inductionVideoUrl(4, 'que-es-un-bl').
-    video_url: '/videos/induccion-04-que-es-un-bl.mp4',
+    video_url: asset('/videos/induccion-04-que-es-un-bl.mp4'),
   },
   {
     id: 'como-aprenderas',
