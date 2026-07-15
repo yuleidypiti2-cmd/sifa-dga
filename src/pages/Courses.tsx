@@ -5,7 +5,7 @@ import {
   Layers, Building2, Package, FileCheck, Globe2,
   HelpCircle, Monitor, PlayCircle, ScrollText, BadgeCheck,
   MessageSquare, Scale, Truck, BarChart2, ShieldCheck, ChevronDown, ChevronUp,
-  Video, Anchor,
+  Video, Anchor, Lightbulb, AlertTriangle,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../components/Toast';
@@ -18,6 +18,23 @@ import type { PageKey } from '../components/Layout';
 type SubModuleType = 'teoria' | 'practica' | 'documental' | 'evaluacion' | 'material' | 'verificacion_fisica';
 type SubModuleStatus = 'locked' | 'available' | 'in_progress' | 'completed';
 
+interface CheckpointOption { text: string; correct: boolean }
+
+/** Mini-caso de refuerzo insertado tras un grupo de temas del acordeón (no es
+ *  una evaluación formal — no bloquea el avance, solo da retroalimentación). */
+interface ModuleCheckpoint {
+  afterTopicIndex: number; // se inserta justo después de este tema (0-based)
+  quien?: string;
+  situacion: string;
+  opciones: CheckpointOption[];
+  explicacion: string;
+}
+
+interface InteractiveModuleContent {
+  reflections: string[];        // 1:1 con topics — mini-reflexión de 2-3 líneas por tema
+  checkpoints: ModuleCheckpoint[]; // ordenados por afterTopicIndex ascendente
+}
+
 interface SubModule {
   type: SubModuleType;
   title: string;
@@ -25,6 +42,7 @@ interface SubModule {
   description: string;
   topics: string[];
   score?: number;           // si es evaluacion y está completada
+  interactive?: InteractiveModuleContent; // acordeón + checkpoints en vez de lista estática
 }
 
 interface Department {
@@ -202,6 +220,51 @@ const DEPARTMENTS: Department[] = [
           'Orientación sobre requisitos',
           'Verificación documental',
         ],
+        interactive: {
+          reflections: [
+            'Antes de responder, identifica qué emoción siente el contribuyente. Nombrarla mentalmente evita que reacciones con la misma intensidad.',
+            'Valida primero ("entiendo que esto es frustrante") y luego explica ("permítame revisar su expediente"). El orden importa más que las palabras exactas.',
+            'Un tono elevado casi nunca es un ataque personal — es frustración por la espera o la incertidumbre. Responde con calma e información concreta.',
+            'Toda reclamación merece quedar registrada, aunque no tengas la solución inmediata en ese momento. Nunca minimices la queja.',
+            'Cuando el contribuyente no sabe qué le falta, dile el nombre exacto del documento y por qué se requiere — no basta con decir "falta algo".',
+            'Antes de decir "todo está en orden", compara al menos el BL, la factura y el packing list. Una inconsistencia pequeña puede bloquear el despacho.',
+          ],
+          checkpoints: [
+            {
+              afterTopicIndex: 1,
+              quien: 'Agente aduanal',
+              situacion: '"¡Llevo 3 días esperando el levante de mi contenedor y nadie me dice nada! ¡Esto es un abuso!"',
+              opciones: [
+                { text: 'Cálmese, no es para tanto, aquí todos tenemos mucho trabajo.', correct: false },
+                { text: 'Entiendo su frustración, la espera es difícil. Permítame revisar el estado exacto de su expediente.', correct: true },
+                { text: 'Eso no es mi culpa, hable con el supervisor de Aforo.', correct: false },
+              ],
+              explicacion: 'Validaste la emoción y pasaste a una acción concreta — justo lo que enseña este bloque: reconocer primero, actuar después.',
+            },
+            {
+              afterTopicIndex: 3,
+              quien: 'Importadora',
+              situacion: '"Siempre me toca canal rojo, seguro me tienen entre ceja y ceja. ¡Esto es persecución!"',
+              opciones: [
+                { text: 'Tiene razón, seguramente hay algo personal, voy a preguntar por qué.', correct: false },
+                { text: 'El canal se asigna por un sistema automático de gestión de riesgo, no por decisión de una persona. Le explico qué factores influyen si quiere.', correct: true },
+                { text: 'Voy a pedir que la cambien a canal verde ahora mismo.', correct: false },
+              ],
+              explicacion: 'El cambio de selectividad no procede a simple petición: el canal lo asigna el sistema de gestión de riesgo según criterios formales, no una persona.',
+            },
+            {
+              afterTopicIndex: 5,
+              quien: 'Importador',
+              situacion: 'Un importador insiste en que su expediente está completo, pero notas que la cantidad de bultos de la factura no coincide con el BL.',
+              opciones: [
+                { text: 'Está todo bien, puede continuar.', correct: false },
+                { text: 'Veo una diferencia entre la cantidad de bultos de su factura y su BL. Necesita corregir esa información antes de continuar.', correct: true },
+                { text: 'Eso es un problema suyo, resuélvalo con la naviera.', correct: false },
+              ],
+              explicacion: 'Una inconsistencia documental no se puede pasar por alto: el trámite no avanza hasta que el contribuyente subsane la información.',
+            },
+          ],
+        },
       },
       {
         type: 'practica',
@@ -1146,21 +1209,25 @@ function DeptDetail({ dept, onBack, onNavigate }: { dept: Department; onBack: ()
                     </div>
 
                     {/* Temas */}
-                    <div className="mb-4">
-                      <h5 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-2">
-                        Contenido del módulo
-                      </h5>
-                      <ul className="space-y-1.5">
-                        {sm.topics.map((topic, j) => (
-                          <li key={j} className="flex items-start gap-2 text-sm text-slate-700 dark:text-slate-300">
-                            <div className={`w-5 h-5 rounded-full flex items-center justify-center text-2xs font-bold flex-shrink-0 mt-0.5 ${meta.iconClass}`}>
-                              {j + 1}
-                            </div>
-                            {topic}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
+                    {sm.interactive ? (
+                      <InteractiveTopicAccordion topics={sm.topics} content={sm.interactive} meta={meta} />
+                    ) : (
+                      <div className="mb-4">
+                        <h5 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-2">
+                          Contenido del módulo
+                        </h5>
+                        <ul className="space-y-1.5">
+                          {sm.topics.map((topic, j) => (
+                            <li key={j} className="flex items-start gap-2 text-sm text-slate-700 dark:text-slate-300">
+                              <div className={`w-5 h-5 rounded-full flex items-center justify-center text-2xs font-bold flex-shrink-0 mt-0.5 ${meta.iconClass}`}>
+                                {j + 1}
+                              </div>
+                              {topic}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
 
                     {/* Bloque de acción según tipo */}
                     <ModuleActionBlock type={sm.type} status={status} onAction={() => runModuleAction(sm.type)} />
@@ -1207,6 +1274,152 @@ function DeptDetail({ dept, onBack, onNavigate }: { dept: Department; onBack: ()
           )}
         </div>
       </div>
+    </div>
+  );
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   ACORDEÓN INTERACTIVO DE TEMAS — reemplaza la lista estática de "Contenido del
+   módulo" cuando el sub-módulo trae `interactive`. Cada tema es expandible (muestra
+   una mini-reflexión de 2-3 líneas) y, tras un grupo de 2-3 temas, se inserta un
+   checkpoint "¿Qué harías tú?" de refuerzo (no es examen: cualquier respuesta cuenta
+   como completada, con retroalimentación de correcto/incorrecto). Un tema se marca
+   con check verde solo cuando fue expandido Y su checkpoint de grupo fue respondido.
+══════════════════════════════════════════════════════════════════════════════ */
+function InteractiveTopicAccordion({
+  topics, content, meta,
+}: {
+  topics: string[];
+  content: InteractiveModuleContent;
+  meta: (typeof MODULE_META)[SubModuleType];
+}) {
+  const [openIdx, setOpenIdx] = useState<number | null>(null);
+  const [viewed, setViewed] = useState<Set<number>>(new Set());
+  const [checkpointChoice, setCheckpointChoice] = useState<Record<number, number>>({});
+
+  const groupOf = (i: number) => {
+    const g = content.checkpoints.findIndex((cp) => cp.afterTopicIndex >= i);
+    return g === -1 ? content.checkpoints.length - 1 : g;
+  };
+
+  const toggleTopic = (i: number) => {
+    setOpenIdx((cur) => (cur === i ? null : i));
+    setViewed((prev) => new Set(prev).add(i));
+  };
+
+  const isComplete = (i: number) => viewed.has(i) && groupOf(i) in checkpointChoice;
+  const completedCount = topics.filter((_, i) => isComplete(i)).length;
+  const pct = topics.length ? Math.round((completedCount / topics.length) * 100) : 0;
+
+  return (
+    <div className="mb-4">
+      <div className="flex items-center justify-between mb-1.5">
+        <h5 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide">
+          Contenido del módulo
+        </h5>
+        <span className="text-2xs font-semibold text-slate-500 dark:text-slate-400">{completedCount}/{topics.length} reforzados</span>
+      </div>
+      <div className="h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden mb-3">
+        <div className="h-full rounded-full bg-emerald-500 transition-all duration-500" style={{ width: `${pct}%` }} />
+      </div>
+
+      <div className="space-y-2">
+        {topics.map((topic, i) => {
+          const open = openIdx === i;
+          const complete = isComplete(i);
+          const cpHere = content.checkpoints.find((cp) => cp.afterTopicIndex === i);
+          const cpGroupIdx = cpHere ? content.checkpoints.indexOf(cpHere) : -1;
+
+          return (
+            <React.Fragment key={i}>
+              <div className={`rounded-lg border overflow-hidden transition-colors ${
+                complete
+                  ? 'border-emerald-300 dark:border-emerald-700/50 bg-emerald-50/60 dark:bg-emerald-900/10'
+                  : 'border-slate-200 dark:border-slate-700 bg-white/60 dark:bg-slate-800/30'
+              }`}>
+                <button
+                  onClick={() => toggleTopic(i)}
+                  className="w-full flex items-center gap-2.5 px-3 py-2.5 text-left"
+                >
+                  <div className={`w-5 h-5 rounded-full flex items-center justify-center text-2xs font-bold flex-shrink-0 ${
+                    complete ? 'bg-emerald-500 text-white' : meta.iconClass
+                  }`}>
+                    {complete ? <CheckCircle className="w-3.5 h-3.5" /> : i + 1}
+                  </div>
+                  <span className="flex-1 text-sm text-slate-700 dark:text-slate-300">{topic}</span>
+                  {open ? <ChevronUp className="w-3.5 h-3.5 text-slate-400 flex-shrink-0" /> : <ChevronDown className="w-3.5 h-3.5 text-slate-400 flex-shrink-0" />}
+                </button>
+                {open && (
+                  <div className="px-3 pb-3 pt-0.5">
+                    <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed border-l-2 border-slate-200 dark:border-slate-600 pl-2.5">
+                      {content.reflections[i]}
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {cpHere && (
+                <CheckpointCard
+                  checkpoint={cpHere}
+                  chosen={checkpointChoice[cpGroupIdx] ?? null}
+                  onAnswer={(optIdx) => setCheckpointChoice((prev) => ({ ...prev, [cpGroupIdx]: optIdx }))}
+                />
+              )}
+            </React.Fragment>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function CheckpointCard({
+  checkpoint, chosen, onAnswer,
+}: {
+  checkpoint: ModuleCheckpoint;
+  chosen: number | null;
+  onAnswer: (optIdx: number) => void;
+}) {
+  const answered = chosen !== null;
+  return (
+    <div className="rounded-lg border border-dga-blue/30 dark:border-blue-700/40 bg-dga-blue-muted dark:bg-blue-900/10 p-3.5 ml-1">
+      <div className="flex items-center gap-1.5 text-2xs font-bold text-dga-blue dark:text-blue-400 uppercase tracking-wide mb-1.5">
+        <Lightbulb className="w-3.5 h-3.5" /> ¿Qué harías tú?
+      </div>
+      {checkpoint.quien && (
+        <div className="text-2xs text-slate-400 dark:text-slate-500 mb-0.5">{checkpoint.quien}</div>
+      )}
+      <p className="text-sm text-slate-700 dark:text-slate-200 italic mb-2.5">{checkpoint.situacion}</p>
+      <div className="space-y-1.5">
+        {checkpoint.opciones.map((op, i) => (
+          <button
+            key={i}
+            disabled={answered}
+            onClick={() => onAnswer(i)}
+            className={`w-full text-left text-xs px-2.5 py-2 rounded-md border transition-colors disabled:cursor-not-allowed ${
+              chosen === i
+                ? (op.correct ? 'border-emerald-400 bg-emerald-100 text-emerald-800 font-medium dark:bg-emerald-900/30 dark:text-emerald-300' : 'border-red-400 bg-red-100 text-red-800 font-medium dark:bg-red-900/30 dark:text-red-300')
+                : answered && op.correct
+                ? 'border-emerald-400 bg-emerald-50 text-emerald-700 dark:bg-emerald-900/10 dark:text-emerald-400'
+                : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 text-slate-600 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600'
+            }`}
+          >
+            "{op.text}"
+          </button>
+        ))}
+      </div>
+      {answered && (
+        <div className={`mt-2 p-2 rounded-md text-xs flex items-start gap-1.5 ${
+          checkpoint.opciones[chosen].correct
+            ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-900/10 dark:text-emerald-400'
+            : 'bg-red-50 text-red-800 dark:bg-red-900/10 dark:text-red-400'
+        }`}>
+          {checkpoint.opciones[chosen].correct
+            ? <CheckCircle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" />
+            : <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" />}
+          <span>{checkpoint.explicacion}</span>
+        </div>
+      )}
     </div>
   );
 }
