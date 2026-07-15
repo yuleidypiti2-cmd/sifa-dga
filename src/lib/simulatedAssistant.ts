@@ -1,4 +1,4 @@
-// Respuestas simuladas de la "Inspectora DGA" — capa final de respaldo cuando no hay
+// Respuestas simuladas del "Inspector DGA" — capa final de respaldo cuando no hay
 // Edge Function desplegada ni clave de Anthropic configurada. Sin conexión externa,
 // para que la demo funcione siempre. Coincidencia por palabra clave, sin acentos.
 

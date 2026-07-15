@@ -9,7 +9,7 @@ interface ChatMessage { role: 'user' | 'assistant'; content: string; }
 
 // Mismo system prompt que supabase/functions/dga-assistant/index.ts.
 // Fallback SOLO para demo — ver advertencia de seguridad junto a callAnthropicDirect().
-const SYSTEM_PROMPT = `Eres la "Inspectora DGA", el asistente de IA integrado en SIFA (Sistema Integral de Formación Aduanera), \
+const SYSTEM_PROMPT = `Eres el "Inspector DGA", el asistente de IA integrado en SIFA (Sistema Integral de Formación Aduanera), \
 la plataforma de e-learning de la Dirección General de Aduanas (DGA) para el Puerto Multimodal Caucedo, República Dominicana.
 
 Ayudas a dos tipos de usuarios: colaboradores DGA (empleados en formación) y contribuyentes (importadores/exportadores). \
@@ -115,7 +115,7 @@ const PAGE_TIPS: Partial<Record<PageKey, Tip>> = {
 
 const DEFAULT_TIP: Tip = {
   title: '¿En qué puedo ayudarte?',
-  message: 'Soy la Inspectora DGA, tu guía en esta plataforma. Navega por las secciones del menú y haz clic en mí cuando necesites orientación sobre cualquier función.',
+  message: 'Soy el Inspector DGA, tu guía en esta plataforma. Navega por las secciones del menú y haz clic en mí cuando necesites orientación sobre cualquier función.',
 };
 
 // Pages where the avatar auto-opens on first visit
@@ -225,10 +225,10 @@ export default function GuideAvatar({ page, userName }: Props) {
             style={{ background: 'linear-gradient(135deg, #001740 0%, #003087 100%)' }}
           >
             <div className="w-11 h-11 rounded-full bg-white/20 border-2 border-white/40 flex items-center justify-center text-2xl flex-shrink-0">
-              👩‍💼
+              👷‍♂️
             </div>
             <div className="flex-1 min-w-0">
-              <div className="text-white text-xs font-bold leading-tight">Inspectora DGA</div>
+              <div className="text-white text-xs font-bold leading-tight">Inspector DGA</div>
               <div className="text-blue-200/70 text-2xs">Guía de la plataforma</div>
             </div>
             <button
@@ -319,14 +319,14 @@ export default function GuideAvatar({ page, userName }: Props) {
         )}
         <button
           onClick={handleToggle}
-          title="Inspectora DGA — Guía de la plataforma"
+          title="Inspector DGA — Guía de la plataforma"
           className="relative w-14 h-14 rounded-full shadow-lg flex items-center justify-center transition-transform hover:scale-105 active:scale-95 border-2 border-white/30"
           style={{ background: 'linear-gradient(135deg, #001740 0%, #0057b7 100%)' }}
         >
           {open ? (
             <ChevronDown className="w-5 h-5 text-white" />
           ) : (
-            <span className="text-2xl select-none">👩‍💼</span>
+            <span className="text-2xl select-none">👷‍♂️</span>
           )}
         </button>
       </div>

@@ -572,9 +572,9 @@ function SimuladorDUAForm({ onBack }: { onBack: () => void }) {
             <div className="card overflow-hidden">
               <div className="bg-gradient-to-br from-[#0d2a53] to-slate-700 p-4 text-center">
                 <div className="w-16 h-16 rounded-full bg-white/20 mx-auto mb-2 flex items-center justify-center border-2 border-white/40">
-                  <span className="text-2xl">👩‍💼</span>
+                  <span className="text-2xl">👷‍♂️</span>
                 </div>
-                <div className="text-white text-xs font-semibold">Inspectora DGA</div>
+                <div className="text-white text-xs font-semibold">Inspector DGA</div>
                 <div className="text-blue-200 text-2xs">Guía de procedimientos SIGA</div>
               </div>
               <div className="p-4 bg-slate-50 dark:bg-slate-800/50">

@@ -21,7 +21,7 @@ interface Props { onNavigate: (page: PageKey, param?: string) => void; }
    oscura sobre fondo claro; el `style` sólo reemplaza look visual (fondo,
    radio, sombra) sin tocar esa cascada ni los tokens de color del Bloque 1. */
 const PANEL_STYLE: React.CSSProperties = {
-  background: '#ffffff',
+  background: 'linear-gradient(90deg, #2563eb, #16a34a) top / 100% 3px no-repeat, #ffffff',
   borderRadius: 16,
   border: '1px solid #e6e9ee',
   boxShadow: '0 1px 2px rgba(15,23,42,0.04), 0 6px 16px rgba(15,23,42,0.04)',

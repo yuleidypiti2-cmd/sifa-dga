@@ -61,7 +61,7 @@ export default function Admin() {
     { key: 'courses' as Section, label: 'Cursos', icon: BookOpen },
     { key: 'library' as Section, label: 'Biblioteca', icon: Library },
     { key: 'notifications' as Section, label: 'Notificaciones', icon: Bell },
-    { key: 'knowledge' as Section, label: 'Inspectora DGA', icon: Bot },
+    { key: 'knowledge' as Section, label: 'Inspector DGA', icon: Bot },
   ];
 
   return (
@@ -580,7 +580,7 @@ function AdminLibrary() {
   );
 }
 
-/* ─── Base de conocimiento de la Inspectora DGA ─────────────────────────────── */
+/* ─── Base de conocimiento del Inspector DGA ─────────────────────────────── */
 function AdminKnowledge() {
   const { isDemo } = useAuth();
   const { showToast, toast } = useToast();
@@ -626,7 +626,7 @@ function AdminKnowledge() {
     setTitle('');
     setContent('');
     if (fileInputRef.current) fileInputRef.current.value = '';
-    showToast('Documento agregado a la base de conocimiento de la Inspectora DGA');
+    showToast('Documento agregado a la base de conocimiento del Inspector DGA');
     load();
   };
 
@@ -644,9 +644,9 @@ function AdminKnowledge() {
     <div className="space-y-4">
       {toast}
       <div className="card p-5">
-        <h3 className="section-title mb-1">Alimentar a la Inspectora DGA</h3>
+        <h3 className="section-title mb-1">Alimentar al Inspector DGA</h3>
         <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">
-          Agrega documentos de referencia (pega el texto o sube un archivo .txt / .md). La Inspectora DGA
+          Agrega documentos de referencia (pega el texto o sube un archivo .txt / .md). El Inspector DGA
           (el asistente flotante de la plataforma) los usa para responder con mayor precisión a preguntas
           de colaboradores y contribuyentes.
         </p>

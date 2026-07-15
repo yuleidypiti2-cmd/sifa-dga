@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, createContext, useContext } from 'react';
 import {
   Home, Monitor, FolderOpen, Library, ClipboardList,
-  Award, Calendar, User, Settings, Shield, ChevronRight, ChevronLeft,
+  Award, Calendar, User, Settings, Shield, ChevronRight, ChevronLeft, ArrowLeft,
   Bell, Search, Menu, X, LogOut, Users, BarChart2,
   Newspaper, History, FileText, Key, Activity,
   Layers, ChevronDown, CheckCircle, AlertCircle, Info, AlertTriangle,
@@ -553,6 +553,24 @@ export function Topbar({ onChange, onMenuClick, notifCount }: TopbarProps) {
         <div className="flex items-center gap-3">
           <button onClick={onMenuClick} className="lg:hidden p-1.5 rounded hover:bg-white/10 transition-colors" style={{ color: '#9fb0c2' }}>
             <Menu className="w-5 h-5" />
+          </button>
+          <button
+            onClick={() => window.history.back()}
+            title="Volver al paso anterior"
+            className="flex items-center gap-1.5 p-1.5 rounded hover:bg-white/10 transition-colors"
+            style={{ color: '#9fb0c2' }}
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span className="hidden md:inline text-xs font-semibold">Atrás</span>
+          </button>
+          <button
+            onClick={() => onChange('dashboard')}
+            title="Ir al inicio"
+            className="flex items-center gap-1.5 p-1.5 rounded hover:bg-white/10 transition-colors"
+            style={{ color: '#9fb0c2' }}
+          >
+            <Home className="w-4 h-4" />
+            <span className="hidden md:inline text-xs font-semibold">Inicio</span>
           </button>
           <div className="hidden sm:flex items-center gap-2">
             <Shield className="w-4 h-4" style={{ color: '#7cb518' }} />
