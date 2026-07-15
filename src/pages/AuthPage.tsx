@@ -40,7 +40,7 @@ function LogoRing({ size = 96, gap = 8, ring = 3 }: { size?: number; gap?: numbe
         boxShadow: '0 8px 24px rgba(0,0,0,0.38)',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
       }}>
-        <img src="/sifa-logo-container.jpeg" alt="Contenedor DGA"
+        <img src="/sifa-logo-container.png" alt="Contenedor DGA"
           style={{ width: '112%', height: '112%', objectFit: 'cover' }} />
       </div>
     </div>
