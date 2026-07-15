@@ -420,11 +420,11 @@ function SuggestionCard({ suggestion, onNavigate }: { suggestion: Suggestion; on
 
 /* ─── 4 pilares de SIFA — Módulos, Simulador, Certificaciones, Biblioteca ─── */
 function PillarsRow({ certificateCount, onNavigate }: { certificateCount: number; onNavigate: (page: PageKey) => void }) {
-  const items: { label: string; desc: string; icon: React.ElementType; page: PageKey; bg: string; color: string; badge?: number }[] = [
-    { label: 'Módulos', desc: 'Aprende con contenidos especializados por área.', icon: Layers, page: 'courses', bg: '#e8f5db', color: '#4d7a17' },
-    { label: 'Simulador', desc: 'Practica procesos aduaneros en un entorno seguro.', icon: Monitor, page: 'simulator', bg: '#dbeafe', color: '#1d4ed8' },
-    { label: 'Certificaciones', desc: 'Obtén certificados que validan tu aprendizaje.', icon: Award, page: 'certificates', bg: '#ede9fe', color: '#6b21a8', badge: certificateCount || undefined },
-    { label: 'Biblioteca', desc: 'Accede a recursos y documentos de consulta permanente.', icon: Library, page: 'library', bg: '#fef3c7', color: '#92400e' },
+  const items: { label: string; desc: string; icon: React.ElementType; page: PageKey; bg: string; accent: string; badge?: number }[] = [
+    { label: 'Módulos', desc: 'Aprende con contenidos especializados por área.', icon: Layers, page: 'courses', bg: '#e3f4d3', accent: '#5c9022' },
+    { label: 'Simulador', desc: 'Practica procesos aduaneros en un entorno seguro.', icon: Monitor, page: 'simulator', bg: '#d7e6fd', accent: '#2563eb' },
+    { label: 'Certificaciones', desc: 'Obtén certificados que validan tu aprendizaje.', icon: Award, page: 'certificates', bg: '#e6dcfb', accent: '#7c3aed', badge: certificateCount || undefined },
+    { label: 'Biblioteca', desc: 'Accede a recursos y documentos de consulta permanente.', icon: Library, page: 'library', bg: '#fce8b8', accent: '#d97706' },
   ];
   return (
     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -433,21 +433,29 @@ function PillarsRow({ certificateCount, onNavigate }: { certificateCount: number
           key={item.label}
           onClick={() => onNavigate(item.page)}
           className="group relative card p-4 text-left hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
-          style={PANEL_STYLE}
+          style={{
+            background: item.bg,
+            borderRadius: 16,
+            borderTop: `3px solid ${item.accent}`,
+            borderLeft: '1px solid rgba(15,23,42,0.06)',
+            borderRight: '1px solid rgba(15,23,42,0.06)',
+            borderBottom: '1px solid rgba(15,23,42,0.06)',
+            boxShadow: '0 1px 2px rgba(15,23,42,0.04), 0 6px 16px rgba(15,23,42,0.04)',
+          }}
         >
           {item.badge !== undefined && (
-            <span className="absolute top-3 right-3 min-w-[18px] h-[18px] px-1 rounded-full text-white text-2xs font-bold flex items-center justify-center" style={{ background: '#6aa524' }}>
+            <span className="absolute top-3 right-3 min-w-[18px] h-[18px] px-1 rounded-full text-white text-2xs font-bold flex items-center justify-center" style={{ background: item.accent }}>
               {item.badge}
             </span>
           )}
           <div
-            className="w-10 h-10 rounded-lg flex items-center justify-center mb-3 transition-transform duration-200 group-hover:scale-110"
-            style={{ background: item.bg }}
+            className="w-11 h-11 rounded-lg flex items-center justify-center mb-3 transition-transform duration-200 group-hover:scale-110"
+            style={{ background: item.accent, boxShadow: `0 4px 10px -2px ${item.accent}66` }}
           >
-            <item.icon className="w-5 h-5" style={{ color: item.color }} />
+            <item.icon className="w-5 h-5 text-white" />
           </div>
           <div className="text-sm font-semibold text-slate-800 mb-1">{item.label}</div>
-          <p className="text-xs text-slate-500 leading-snug">{item.desc}</p>
+          <p className="text-xs text-slate-600 leading-snug">{item.desc}</p>
         </button>
       ))}
     </div>
@@ -458,11 +466,20 @@ function PillarsRow({ certificateCount, onNavigate }: { certificateCount: number
 function OverallProgressCard({ avgProgress, onNavigate }: { avgProgress: number; onNavigate: (page: PageKey) => void }) {
   const pctCount = useCountUp(avgProgress, 900);
   return (
-    <div className="card p-6 h-full flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5" style={PANEL_STYLE}>
+    <div
+      className="card p-6 h-full flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5"
+      style={{
+        background: 'linear-gradient(135deg, #eef8e2 0%, #ffffff 65%)',
+        borderRadius: 16,
+        borderTop: '3px solid #6aa524',
+        border: '1px solid #e6e9ee',
+        boxShadow: '0 1px 2px rgba(15,23,42,0.04), 0 6px 16px rgba(15,23,42,0.04)',
+      }}
+    >
       <div className="flex-1 min-w-0">
         <span className="section-title block mb-3">Mi progreso general</span>
         <div className="flex items-center gap-3 max-w-md">
-          <div className="flex-1 h-2.5 rounded-full overflow-hidden" style={{ background: '#eef1f4' }}>
+          <div className="flex-1 h-2.5 rounded-full overflow-hidden" style={{ background: '#dfe7d4' }}>
             <div className="h-full rounded-full animate-progress-fill" style={{ width: `${avgProgress}%`, background: '#6aa524' }} />
           </div>
           <span className="text-lg font-bold text-slate-800 w-16 text-right flex-shrink-0 tabular-nums">{pctCount}%</span>
