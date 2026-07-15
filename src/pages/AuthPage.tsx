@@ -21,6 +21,25 @@ const STATS = [
   { label: 'Horas de capacitación', value: '18,450' },
 ];
 
+/* ─── badge circular del contenedor DGA — va arriba del logo SIFA, como en
+   la portada oficial de referencia ─────────────────────────────────────── */
+function DgaContainerBadge({ size = 120 }: { size?: number }) {
+  return (
+    <div style={{
+      width: size, height: size, borderRadius: '50%',
+      background: '#fff', padding: 4,
+      boxShadow: '0 10px 24px rgba(0,0,0,0.35)',
+      display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+    }}>
+      <img
+        src={asset('/sifa-logo-container.jpeg')}
+        alt="Contenedor DGA"
+        style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }}
+      />
+    </div>
+  );
+}
+
 /* ─── logo SIFA — imagen completa (ícono + wordmark + subtítulo) ───────────
    `blend`: usa mix-blend-mode "screen" para que el fondo oscuro del PNG se
    funda con el fondo oscuro de la página (sin necesitar una versión con
@@ -57,7 +76,10 @@ function LandingView({ onEnter }: { onEnter: () => void }) {
     <div className="flex-1 flex flex-col animate-fade-in">
       {/* ── Bloque superior centrado ── */}
       <div className="flex-1 flex flex-col items-center justify-center text-center px-6" style={{ paddingBottom: 24 }}>
-        <SifaLogoBadge width={340} blend />
+        <DgaContainerBadge size={120} />
+        <div style={{ marginTop: -16 }}>
+          <SifaLogoBadge width={340} blend />
+        </div>
 
         {/* Línea decorativa con punto naranja */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '18px 0', width: 220 }}>
