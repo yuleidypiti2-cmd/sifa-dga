@@ -20,29 +20,15 @@ const STATS = [
   { label: 'Horas de capacitación', value: '18,450' },
 ];
 
-/* ─── logo con aro verde reutilizable ─── */
-function LogoRing({ size = 96, gap = 8, ring = 3 }: { size?: number; gap?: number; ring?: number }) {
+/* ─── logo SIFA — imagen completa (ícono + wordmark + subtítulo) en placa oscura ─── */
+function SifaLogoBadge({ width = 340, radius = 20, padding = '18px 28px' }: { width?: number; radius?: number; padding?: string }) {
   return (
-    <div style={{ position: 'relative', width: size, height: size }}>
-      {/* aro verde exterior */}
-      <div style={{
-        position: 'absolute',
-        inset: -(gap + ring),
-        borderRadius: '50%',
-        border: `${ring}px solid #6aa524`,
-        boxShadow: `0 0 0 ${gap}px #081a33, 0 0 22px rgba(106,165,36,0.45)`,
-      }} />
-      {/* círculo blanco + logo */}
-      <div style={{
-        width: size, height: size, borderRadius: '50%',
-        background: '#fff',
-        overflow: 'hidden',
-        boxShadow: '0 8px 24px rgba(0,0,0,0.38)',
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-      }}>
-        <img src="/sifa-logo-container.jpeg" alt="Contenedor DGA"
-          style={{ width: '112%', height: '112%', objectFit: 'cover' }} />
-      </div>
+    <div style={{ background: '#050b1a', borderRadius: radius, padding, boxShadow: '0 10px 30px rgba(0,0,0,0.4)', display: 'inline-flex' }}>
+      <img
+        src="/sifa-logo-full.png"
+        alt="SIFA — Sistema Integral de Formación Aduanera"
+        style={{ width, maxWidth: '80vw', height: 'auto', display: 'block' }}
+      />
     </div>
   );
 }
@@ -55,22 +41,7 @@ function LandingView({ onEnter }: { onEnter: () => void }) {
     <div className="flex-1 flex flex-col animate-fade-in">
       {/* ── Bloque superior centrado ── */}
       <div className="flex-1 flex flex-col items-center justify-center text-center px-6" style={{ paddingBottom: 24 }}>
-        <LogoRing size={140} gap={11} ring={4} />
-
-        <h1 style={{
-          fontSize: 'clamp(52px, 9vw, 84px)', fontWeight: 900, color: '#fff',
-          letterSpacing: '-2px', lineHeight: 1,
-          textTransform: 'uppercase', margin: '28px 0 0',
-        }}>
-          SIFA
-        </h1>
-
-        <p style={{
-          color: '#9fd455', fontSize: 15, fontWeight: 800,
-          letterSpacing: '0.8px', textTransform: 'uppercase', margin: '10px 0 0',
-        }}>
-          Sistema Integral de Formación Aduanera
-        </p>
+        <SifaLogoBadge width={340} />
 
         {/* Línea decorativa con punto naranja */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '18px 0', width: 220 }}>
@@ -265,13 +236,7 @@ export default function AuthPage() {
 
               {/* Logo en tarjeta — siempre visible */}
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: 22 }}>
-                <div style={{ marginBottom: 12 }}>
-                  <LogoRing size={68} gap={5} ring={2} />
-                </div>
-                <div style={{ textAlign: 'center' }}>
-                  <div style={{ color: '#6aa524', fontWeight: 800, fontSize: 15, letterSpacing: '0.5px' }}>SIFA</div>
-                  <div style={{ color: '#8a98a8', fontSize: 11, marginTop: 2 }}>Sistema Integral de Formación Aduanera</div>
-                </div>
+                <SifaLogoBadge width={180} radius={14} padding="10px 16px" />
               </div>
 
               {/* Encabezado del formulario */}

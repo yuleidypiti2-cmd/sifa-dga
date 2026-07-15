@@ -571,8 +571,8 @@ function SimuladorDUAForm({ onBack }: { onBack: () => void }) {
             {/* Avatar placeholder */}
             <div className="card overflow-hidden">
               <div className="bg-gradient-to-br from-[#0d2a53] to-slate-700 p-4 text-center">
-                <div className="w-16 h-16 rounded-full bg-white/20 mx-auto mb-2 flex items-center justify-center border-2 border-white/40">
-                  <span className="text-2xl">👷‍♂️</span>
+                <div className="w-16 h-16 rounded-full bg-white/20 mx-auto mb-2 overflow-hidden border-2 border-white/40">
+                  <img src="/inspector-avatar.png" alt="Inspector DGA" className="w-full h-full object-cover" />
                 </div>
                 <div className="text-white text-xs font-semibold">Inspector DGA</div>
                 <div className="text-blue-200 text-2xs">Guía de procedimientos SIGA</div>

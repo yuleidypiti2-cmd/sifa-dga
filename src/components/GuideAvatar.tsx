@@ -224,8 +224,8 @@ export default function GuideAvatar({ page, userName }: Props) {
             className="p-3 flex items-center gap-3 rounded-t-2xl"
             style={{ background: 'linear-gradient(135deg, #001740 0%, #003087 100%)' }}
           >
-            <div className="w-11 h-11 rounded-full bg-white/20 border-2 border-white/40 flex items-center justify-center text-2xl flex-shrink-0">
-              👷‍♂️
+            <div className="w-11 h-11 rounded-full bg-white/20 border-2 border-white/40 overflow-hidden flex-shrink-0">
+              <img src="/inspector-avatar.png" alt="Inspector DGA" className="w-full h-full object-cover" />
             </div>
             <div className="flex-1 min-w-0">
               <div className="text-white text-xs font-bold leading-tight">Inspector DGA</div>
@@ -320,13 +320,13 @@ export default function GuideAvatar({ page, userName }: Props) {
         <button
           onClick={handleToggle}
           title="Inspector DGA — Guía de la plataforma"
-          className="relative w-14 h-14 rounded-full shadow-lg flex items-center justify-center transition-transform hover:scale-105 active:scale-95 border-2 border-white/30"
+          className="relative w-14 h-14 rounded-full shadow-lg flex items-center justify-center overflow-hidden transition-transform hover:scale-105 active:scale-95 border-2 border-white/30"
           style={{ background: 'linear-gradient(135deg, #001740 0%, #0057b7 100%)' }}
         >
           {open ? (
             <ChevronDown className="w-5 h-5 text-white" />
           ) : (
-            <span className="text-2xl select-none">👷‍♂️</span>
+            <img src="/inspector-avatar.png" alt="Inspector DGA" className="w-full h-full object-cover" />
           )}
         </button>
       </div>
