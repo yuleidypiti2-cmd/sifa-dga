@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   ClipboardList, Clock, CheckCircle, XCircle, AlertCircle,
-  ChevronRight, ArrowLeft, RotateCcw, Lock
+  ChevronRight, ArrowLeft, RotateCcw
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
@@ -766,12 +766,287 @@ const DEMO_EVALS: Evaluation[] = [
       },
     ],
   },
+  {
+    id: 'eval-7',
+    course_id: 'curso-7',
+    title: 'Evaluación — Recepción de Transporte Marítimo',
+    description: 'Evaluación sobre la gestión del manifiesto de carga marítima y las solicitudes de corrección de datos.',
+    passing_score: 80,
+    time_limit_minutes: 25,
+    max_attempts: 3,
+    is_final: true,
+    created_at: '2026-07-01',
+    questions: [
+      {
+        id: 'e7q1',
+        text: '¿Qué es el manifiesto de carga marítima?',
+        options: [
+          'La factura comercial de la mercancía transportada',
+          'El documento que declara la totalidad de la carga a bordo del buque, presentado por el agente naviero o transportista',
+          'El certificado de origen de la mercancía',
+          'El contrato entre el importador y el agente aduanal',
+        ],
+        correct_index: 1,
+        explanation: 'El manifiesto de carga es la declaración que presenta el transportista (naviero) con el detalle de toda la carga a bordo del buque, base para el control aduanero de la mercancía que arriba.',
+      },
+      {
+        id: 'e7q2',
+        text: 'Al recibir el manifiesto de carga, el funcionario de Recepción debe primero:',
+        options: [
+          'Registrarlo directamente en el sistema sin más revisión',
+          'Validar que la información esté completa y sea consistente antes de registrarlo',
+          'Enviarlo al área de Aforo sin revisión previa',
+          'Esperar a que el consignatario lo solicite',
+        ],
+        correct_index: 1,
+        explanation: 'La validación de completitud y consistencia del manifiesto es el primer paso antes de su registro formal en el sistema institucional.',
+      },
+      {
+        id: 'e7q3',
+        text: '¿Para qué sirve el Conocimiento de Embarque (BL) dentro del manifiesto de carga?',
+        options: [
+          'Para calcular el arancel de la mercancía',
+          'Para identificar cada consignación individual dentro de la carga total declarada por el buque',
+          'Para autorizar el levante de la mercancía',
+          'Para clasificar la mercancía en el Sistema Armonizado',
+        ],
+        correct_index: 1,
+        explanation: 'El BL identifica cada consignación (embarque individual) dentro de la carga total del buque, vinculando la mercancía a su consignatario correspondiente.',
+      },
+      {
+        id: 'e7q4',
+        text: 'Un consignatario solicita corregir su nombre en un BL por un error de digitación del agente naviero. El funcionario de Recepción debe:',
+        options: [
+          'Aplicar el cambio de inmediato porque el consignatario lo solicita',
+          'Validar la solicitud contra la documentación de respaldo antes de aplicar la corrección',
+          'Rechazar la solicitud porque el BL no puede corregirse nunca',
+          'Remitir el caso directamente a Despacho',
+        ],
+        correct_index: 1,
+        explanation: 'Toda corrección requiere documentación de respaldo (carta del naviero o documento de identidad) que la sustente antes de aplicarse — no basta con la solicitud verbal.',
+      },
+      {
+        id: 'e7q5',
+        text: '¿Qué documentación se necesita para corregir el número de chasis (VIN) de un vehículo en el manifiesto?',
+        options: [
+          'Basta con la declaración verbal del consignatario',
+          'El documento original del fabricante o naviero que certifique el VIN correcto',
+          'Una fotografía del vehículo',
+          'No es posible corregir el VIN una vez manifestado',
+        ],
+        correct_index: 1,
+        explanation: 'La corrección de datos identificativos de vehículos (VIN, chasis, motor) requiere el documento original que certifique el dato correcto, dada su relevancia para el registro del vehículo.',
+      },
+      {
+        id: 'e7q6',
+        text: 'El manifiesto presenta una inconsistencia entre la cantidad de bultos declarada y la información del BL. El funcionario debe:',
+        options: [
+          'Registrar el manifiesto como conforme y continuar',
+          'Documentar la inconsistencia y no registrarlo como conforme hasta resolverla',
+          'Corregir la cifra a su criterio para agilizar el trámite',
+          'Ignorar la diferencia si es menor a 5 bultos',
+        ],
+        correct_index: 1,
+        explanation: 'Cualquier inconsistencia debe documentarse y resolverse antes de registrar el manifiesto como conforme — no existe un margen de tolerancia automático.',
+      },
+      {
+        id: 'e7q7',
+        text: '¿Qué condición debe cumplir un manifiesto para continuar al proceso de aforo?',
+        options: [
+          'Que el consignatario lo apruebe',
+          'Estar validado y registrado sin inconsistencias pendientes',
+          'Que tenga menos de 24 horas de haber arribado',
+          'Que el agente naviero lo firme dos veces',
+        ],
+        correct_index: 1,
+        explanation: 'Solo un manifiesto validado, registrado y sin inconsistencias pendientes puede continuar al siguiente paso del proceso aduanero.',
+      },
+      {
+        id: 'e7q8',
+        text: 'Un agente de aduanas solicita corregir el consignatario de una declaración ya vinculada al manifiesto. Corresponde:',
+        options: [
+          'Aplicar el cambio sin documentación adicional',
+          'Verificar la solicitud, requerir la documentación de respaldo y registrar el cambio con trazabilidad',
+          'Negar cualquier corrección de consignatario una vez vinculada',
+          'Remitir el caso a Zona Franca',
+        ],
+        correct_index: 1,
+        explanation: 'Toda corrección de consignatario requiere verificación y documentación de respaldo (carta de cesión o corrección), registrando el cambio de forma trazable.',
+      },
+      {
+        id: 'e7q9',
+        text: '¿Por qué es importante dar seguimiento y cierre formal a una solicitud de corrección?',
+        options: [
+          'No es realmente necesario, es un trámite administrativo menor',
+          'Para dejar trazabilidad del cambio y evitar inconsistencias futuras en el expediente',
+          'Solo para efectos estadísticos internos',
+          'Porque lo exige el consignatario en todos los casos',
+        ],
+        correct_index: 1,
+        explanation: 'El cierre formal con trazabilidad evita que queden cambios sin registrar, lo que podría generar inconsistencias en etapas posteriores del proceso aduanero.',
+      },
+      {
+        id: 'e7q10',
+        text: 'Durante la atención a un consignatario que solicita una corrección, el funcionario debe:',
+        options: [
+          'Indicarle que vuelva otro día con toda la documentación sin más explicación',
+          'Orientar con claridad qué documentación falta y los pasos siguientes del trámite',
+          'Aplicar la corrección de inmediato para evitar reclamos',
+          'Remitirlo directamente a la Dirección General',
+        ],
+        correct_index: 1,
+        explanation: 'La orientación clara sobre los requisitos y pasos pendientes es parte esencial de la atención al usuario durante una solicitud de corrección.',
+      },
+    ],
+  },
+  {
+    id: 'eval-8',
+    course_id: 'curso-8',
+    title: 'Evaluación — Celadores y Seguridad Portuaria',
+    description: 'Evaluación sobre control de acceso, verificación de documentación y protocolos ante incidentes en el puerto.',
+    passing_score: 80,
+    time_limit_minutes: 25,
+    max_attempts: 3,
+    is_final: true,
+    created_at: '2026-07-01',
+    questions: [
+      {
+        id: 'e8q1',
+        text: 'Un camionero llega sin la carta de ruta correspondiente pero dice conocer al supervisor. ¿Qué debe hacer el celador?',
+        options: [
+          'Autorizar el ingreso porque conoce al supervisor',
+          'No autorizar el ingreso sin la documentación requerida, independientemente de a quién diga conocer',
+          'Dejarlo pasar y notificar después',
+          'Pedirle que llame al supervisor desde su teléfono personal',
+        ],
+        correct_index: 1,
+        explanation: 'El control de acceso se basa en la documentación requerida, no en relaciones personales alegadas. Sin carta de ruta válida, no corresponde autorizar el ingreso.',
+      },
+      {
+        id: 'e8q2',
+        text: '¿Cuáles son las tres zonas del puerto que debe distinguir el celador?',
+        options: [
+          'Zona norte, zona sur y zona central',
+          'Área pública, área restringida y zona primaria aduanera',
+          'Zona de carga, zona de descarga y zona de espera',
+          'Terminal 1, terminal 2 y terminal 3',
+        ],
+        correct_index: 1,
+        explanation: 'El área pública, el área restringida y la zona primaria aduanera tienen niveles de control de acceso distintos, y el celador debe aplicar el protocolo correspondiente a cada una.',
+      },
+      {
+        id: 'e8q3',
+        text: 'Un vehículo se presenta con la carta de ruta vigente pero sin la licencia de conducir del chofer. El celador debe:',
+        options: [
+          'Permitir el ingreso porque la carta de ruta es lo principal',
+          'Detener el ingreso hasta que se presente la documentación completa del conductor',
+          'Permitir el ingreso si el chofer promete traerla luego',
+          'Registrar el vehículo como excepción y continuar',
+        ],
+        correct_index: 1,
+        explanation: 'El ingreso requiere documentación completa tanto del vehículo como del conductor. La carta de ruta vigente no sustituye la licencia de conducir.',
+      },
+      {
+        id: 'e8q4',
+        text: '¿Qué documentos de identificación son válidos para que un visitante ingrese al puerto?',
+        options: [
+          'Solo el carnet institucional de la DGA',
+          'Carnet institucional, licencia de conducir o pasaporte vigente, según corresponda',
+          'Cualquier documento con foto, sin excepción',
+          'Basta con dar el nombre completo verbalmente',
+        ],
+        correct_index: 1,
+        explanation: 'El celador debe verificar un documento de identificación oficial y vigente (carnet institucional, licencia o pasaporte) apropiado al tipo de visitante.',
+      },
+      {
+        id: 'e8q5',
+        text: 'Se detecta un contenedor con el sello dañado en el área de patio. ¿Cuál es el primer paso del celador?',
+        options: [
+          'Abrir el contenedor para revisar su contenido',
+          'Reportarlo de inmediato según protocolo y documentarlo en el acta de incidente, sin manipular el contenedor',
+          'Ignorarlo si no hay indicios visibles de robo',
+          'Esperar al siguiente turno para reportarlo',
+        ],
+        correct_index: 1,
+        explanation: 'El celador reporta y documenta el incidente sin manipular el contenedor, preservando la cadena de custodia hasta que el área competente intervenga.',
+      },
+      {
+        id: 'e8q6',
+        text: '¿Qué es la cadena de custodia y por qué el celador forma parte de ella?',
+        options: [
+          'Es un procedimiento exclusivo de la Policía Nacional, no aplica al celador',
+          'Es el registro continuo de quién tuvo contacto con una mercancía o evidencia; el celador la inicia al controlar el acceso y debe preservarla sin alterar nada',
+          'Es el registro de los turnos de trabajo del personal de seguridad',
+          'Es el inventario de mercancía en depósito fiscal',
+        ],
+        correct_index: 1,
+        explanation: 'El celador es parte activa de la cadena de custodia desde el control de acceso, por lo que debe evitar cualquier manipulación que pueda comprometerla.',
+      },
+      {
+        id: 'e8q7',
+        text: 'Una persona se presenta como supervisor pero no porta su carnet institucional. El celador debe:',
+        options: [
+          'Autorizar el acceso porque dice ser supervisor',
+          'No autorizar el acceso hasta verificar la identidad por otro medio válido, sin importar el cargo que diga tener',
+          'Pedirle que firme una declaración jurada en el momento',
+          'Permitir el acceso solo por esta vez',
+        ],
+        correct_index: 1,
+        explanation: 'El cargo alegado no sustituye la verificación de identidad. Sin carnet u otro medio válido de verificación, no corresponde autorizar el acceso.',
+      },
+      {
+        id: 'e8q8',
+        text: '¿Qué campos son obligatorios en el libro de registro de entradas y salidas?',
+        options: [
+          'Solo el nombre de la persona',
+          'Hora, nombre, cédula, placa del vehículo y destino dentro del puerto',
+          'Solo la hora de entrada',
+          'El nombre de la empresa únicamente',
+        ],
+        correct_index: 1,
+        explanation: 'El registro completo (hora, nombre, cédula, placa y destino) es indispensable para mantener trazabilidad de todo movimiento dentro del puerto.',
+      },
+      {
+        id: 'e8q9',
+        text: 'Se declara una emergencia en el área restringida. ¿Cuál es el protocolo del celador?',
+        options: [
+          'Abandonar su puesto sin reportar',
+          'Seguir el protocolo de evacuación establecido y reportar de inmediato a operaciones y al supervisor',
+          'Esperar instrucciones sin actuar',
+          'Cerrar el acceso y no reportar hasta que termine su turno',
+        ],
+        correct_index: 1,
+        explanation: 'Ante una emergencia, el celador debe seguir el protocolo de evacuación y reportar de inmediato, manteniendo la comunicación con operaciones y su supervisor.',
+      },
+      {
+        id: 'e8q10',
+        text: '¿Con qué áreas debe coordinar el celador durante una operación sensible, como un expediente de alto riesgo?',
+        options: [
+          'No necesita coordinar con otras áreas, su función es independiente',
+          'Con Aforo y Despacho, manteniendo comunicación en tiempo real según el protocolo establecido',
+          'Únicamente con la Dirección General',
+          'Solo con el agente naviero',
+        ],
+        correct_index: 1,
+        explanation: 'El celador coordina con Aforo y Despacho en operaciones sensibles, comunicándose en tiempo real para garantizar el control conjunto de la operación.',
+      },
+    ],
+  },
 ];
 
 /* ─── State for retry tracking (per-session) ───────────────────────────────── */
 interface AttemptRecord { evalId: string; lastFailed: number; }
 
-export default function Evaluations() {
+interface EvaluationsProps {
+  /** Id de evaluación (ver DEMO_EVALS) para abrirla y comenzarla directamente,
+   *  usado por el botón "Evaluación" de cada área en Capacitaciones. */
+  initialEvalId?: string;
+  /** Se incrementa en cada navigate() de App.tsx — garantiza que el efecto de
+   *  auto-inicio se repita aunque se navegue dos veces seguidas a la misma evaluación. */
+  navSeq?: number;
+}
+
+export default function Evaluations({ initialEvalId, navSeq }: EvaluationsProps) {
   const { isDemo } = useAuth();
   const [view, setView] = useState<View>('list');
   useAntiCopyKeys(view === 'taking');
@@ -828,6 +1103,15 @@ export default function Evaluations() {
     setView('taking');
   };
 
+  /* ─── Al llegar desde el botón "Evaluación" de un área específica, abre y
+     comienza directamente SU examen en vez de mostrar la lista completa. ─── */
+  useEffect(() => {
+    if (!initialEvalId) return;
+    const ev = evals.find((e) => e.id === initialEvalId);
+    if (ev) startEval(ev);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- solo debe repetirse cuando cambia el destino (navSeq), no en cada render
+  }, [initialEvalId, navSeq, evals]);
+
   const pickAnswer = (j: number) => {
     if (!selected) return;
     const q = selected.questions[currentQ];
@@ -875,7 +1159,6 @@ export default function Evaluations() {
   if (view === 'result' && selected) {
     const passed = score >= selected.passing_score;
     const correct = selected.questions.filter((q, i) => answers[i] === q.correct_index).length;
-    const retry = canRetry(selected.id);
 
     return (
       <div className="p-6 max-w-3xl">
@@ -891,10 +1174,10 @@ export default function Evaluations() {
               <div className="text-sm text-slate-600 dark:text-slate-400">
                 {correct} de {selected.questions.length} correctas · Mínimo: {selected.passing_score}%
               </div>
-              {!passed && !retry.ok && (
+              {!passed && (
                 <div className="flex items-center gap-1.5 mt-1 text-xs text-amber-600 dark:text-amber-400">
-                  <Lock className="w-3 h-3" />
-                  Puede reintentar en {retry.minutesLeft > 60 ? `${Math.floor(retry.minutesLeft / 60)}h ${retry.minutesLeft % 60}min` : `${retry.minutesLeft} minutos`}
+                  <RotateCcw className="w-3 h-3" />
+                  Puede repasar el material y volver a intentarlo desde cero cuando quiera
                 </div>
               )}
             </div>
@@ -939,11 +1222,9 @@ export default function Evaluations() {
           <button onClick={() => setView('list')} className="btn-secondary flex items-center gap-2">
             <ArrowLeft className="w-4 h-4" /> Volver
           </button>
-          {!passed && retry.ok && (
-            <button onClick={() => startEval(selected)} className="btn-primary flex items-center gap-2">
-              <RotateCcw className="w-4 h-4" /> Reintentar ahora
-            </button>
-          )}
+          <button onClick={() => startEval(selected)} className="btn-primary flex items-center gap-2">
+            <RotateCcw className="w-4 h-4" /> Volver a intentar desde cero
+          </button>
         </div>
       </div>
     );
@@ -1084,6 +1365,8 @@ export default function Evaluations() {
     'curso-4': 'Servicio al Contribuyente',
     'curso-5': 'Despacho — Permisos',
     'curso-6': 'Exportación y Zonas Francas',
+    'curso-7': 'Recepción de Transporte Marítimo',
+    'curso-8': 'Celadores y Seguridad',
   };
 
   return (
@@ -1091,7 +1374,7 @@ export default function Evaluations() {
       <div className="mb-5">
         <h2 className="page-title">Evaluaciones</h2>
         <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-          Evaluaciones de capacitación · Mínimo aprobatorio: 80% · Reintento disponible después de 24h si reprueba
+          Evaluaciones de capacitación · Mínimo aprobatorio: 80% · Puede reiniciar cualquier evaluación desde cero cuando quiera
         </p>
       </div>
 
@@ -1122,22 +1405,15 @@ export default function Evaluations() {
                 </div>
                 <div className="flex items-center gap-2">
                   <CheckCircle className="w-3.5 h-3.5 text-emerald-500" />
-                  <span>Aprobación: {ev.passing_score}% · Reintento: 24h</span>
+                  <span>Aprobación: {ev.passing_score}% · Se puede repetir desde cero cuando quiera</span>
                 </div>
               </div>
-              {!retry.ok ? (
-                <div className="flex items-center gap-2 p-3 bg-amber-50 dark:bg-amber-900/10 rounded-lg text-xs text-amber-700 dark:text-amber-400">
-                  <Lock className="w-3.5 h-3.5 flex-shrink-0" />
-                  <span>Reintento disponible en {retry.minutesLeft > 60 ? `${Math.floor(retry.minutesLeft / 60)}h ${retry.minutesLeft % 60}m` : `${retry.minutesLeft}min`}</span>
-                </div>
-              ) : (
-                <button
-                  onClick={() => startEval(ev)}
-                  className="btn-primary w-full text-sm flex items-center justify-center gap-2"
-                >
-                  Iniciar Evaluación <ChevronRight className="w-4 h-4" />
-                </button>
-              )}
+              <button
+                onClick={() => startEval(ev)}
+                className="btn-primary w-full text-sm flex items-center justify-center gap-2"
+              >
+                {retry.ok ? 'Iniciar Evaluación' : 'Volver a intentar desde cero'} <ChevronRight className="w-4 h-4" />
+              </button>
             </div>
           );
         })}

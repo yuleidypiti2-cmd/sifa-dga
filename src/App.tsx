@@ -184,7 +184,7 @@ function AppContent() {
           {page === 'simulator'     && <Simulator />}
           {page === 'expedientes'   && <Expedientes />}
           {page === 'library'       && <Library />}
-          {page === 'evaluations'   && <Evaluations />}
+          {page === 'evaluations'   && <Evaluations initialEvalId={pageParam} navSeq={navSeq} />}
           {page === 'certificates'  && <Certificates />}
           {page === 'calendar'      && <CalendarPage initialDay={pageParam ? Number(pageParam) : undefined} navSeq={navSeq} />}
           {page === 'profile'       && <Profile />}

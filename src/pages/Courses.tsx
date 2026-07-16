@@ -59,6 +59,9 @@ interface Department {
   subModules: SubModule[];
   // progreso demo: cuántos sub-módulos completados (0-4)
   demoCompleted: number;
+  /** Id de la evaluación (Evaluations.tsx → DEMO_EVALS) que corresponde a este
+   *  departamento, para que "Evaluación" abra directamente SU examen. */
+  evalId?: string;
 }
 
 /* ══════════════════════════════════════════════════════════════════════════════
@@ -152,6 +155,7 @@ const DEPARTMENTS: Department[] = [
       'Gestionar correcciones de datos de vehículos: VIN, número de chasis, motor y demás características identificativas',
     ],
     demoCompleted: 0,
+    evalId: 'eval-7',
     subModules: [
       {
         type: 'teoria',
@@ -184,6 +188,18 @@ const DEPARTMENTS: Department[] = [
           'Atención y orientación al usuario durante el proceso',
         ],
       },
+      {
+        type: 'evaluacion',
+        title: 'Evaluación: Manifiesto y Correcciones',
+        duration: '30 min',
+        description: '10 casos sobre recepción del manifiesto de carga marítima y gestión de solicitudes de corrección.',
+        topics: [
+          'Caso 1–3: validación del manifiesto y del BL antes del registro',
+          'Caso 4–6: corrección de datos de consignatario, BL y declaraciones vinculadas',
+          'Caso 7–8: corrección de datos de vehículos (VIN, chasis, motor)',
+          'Caso 9–10: seguimiento, cierre y trazabilidad de una solicitud de corrección',
+        ],
+      },
     ],
   },
 
@@ -206,6 +222,7 @@ const DEPARTMENTS: Department[] = [
       'Canalizar correctamente los casos que requieran atención especializada',
     ],
     demoCompleted: 0,
+    evalId: 'eval-4',
     subModules: [
       {
         type: 'teoria',
@@ -281,6 +298,17 @@ const DEPARTMENTS: Department[] = [
           'Pago de impuestos pendientes',
         ],
       },
+      {
+        type: 'evaluacion',
+        title: 'Evaluación: Atención al Contribuyente',
+        duration: '25 min',
+        description: '10 situaciones de atención al contribuyente donde se evalúa el manejo de conflictos y la correcta interpretación del estado de una carga.',
+        topics: [
+          'Caso 1–5: manejo de reclamaciones y clientes difíciles con inteligencia emocional',
+          'Caso 6–8: explicar con claridad el estado de una carga y su etapa de despacho',
+          'Caso 9–10: canalización correcta hacia el área especializada que corresponde',
+        ],
+      },
     ],
   },
 
@@ -303,6 +331,7 @@ const DEPARTMENTS: Department[] = [
       'Gestionar el estrés y comunicarse efectivamente con compañeros y supervisores',
     ],
     demoCompleted: 2,
+    evalId: 'eval-2',
     subModules: [
       {
         type: 'teoria',
@@ -369,6 +398,17 @@ const DEPARTMENTS: Department[] = [
           'Levantamiento del resultado de la inspección física',
         ],
       },
+      {
+        type: 'evaluacion',
+        title: 'Evaluación: Aforo y Verificación Documental',
+        duration: '30 min',
+        description: '10 casos de cruce documental (BL, factura, packing list) y verificación física de expedientes de Aforo.',
+        topics: [
+          'Caso 1–4: discrepancias entre BL, factura comercial y packing list',
+          'Caso 5–7: verificación de canal de riesgo y aplicación de tratados comerciales',
+          'Caso 8–10: reconocimiento físico y levantamiento de actas de discrepancia',
+        ],
+      },
     ],
   },
 
@@ -391,6 +431,7 @@ const DEPARTMENTS: Department[] = [
       'Documentar ajustes de valor con sustento legal',
     ],
     demoCompleted: 0,
+    evalId: 'eval-3',
     subModules: [
       {
         type: 'teoria',
@@ -467,6 +508,7 @@ const DEPARTMENTS: Department[] = [
       'Identificar observaciones y pendientes que impiden el despacho o el levante',
     ],
     demoCompleted: 0,
+    evalId: 'eval-5',
     subModules: [
       {
         type: 'teoria',
@@ -499,6 +541,17 @@ const DEPARTMENTS: Department[] = [
           'Casos prácticos sobre autorización o rechazo del levante',
         ],
       },
+      {
+        type: 'evaluacion',
+        title: 'Evaluación: Despacho y Permisos',
+        duration: '30 min',
+        description: '10 casos sobre requisitos de despacho, permisos VUCE y autorización del levante.',
+        topics: [
+          'Caso 1–4: verificación de requisitos legales, documentales y tributarios',
+          'Caso 5–7: permisos VUCE (MIDA, MINSA, IGRA) pendientes o incompletos',
+          'Caso 8–10: autorización o rechazo del levante según el expediente',
+        ],
+      },
     ],
   },
 
@@ -521,6 +574,7 @@ const DEPARTMENTS: Department[] = [
       'Coordinar con el transportista y el agente marítimo para el embarque',
     ],
     demoCompleted: 0,
+    evalId: 'eval-6',
     subModules: [
       {
         type: 'teoria',
@@ -597,6 +651,7 @@ const DEPARTMENTS: Department[] = [
       'Coordinar con CNZFE y otras áreas sin interrumpir el flujo operativo',
     ],
     demoCompleted: 0,
+    evalId: 'eval-6',
     subModules: [
       {
         type: 'teoria',
@@ -672,6 +727,7 @@ const DEPARTMENTS: Department[] = [
       'Mantener el registro de entradas y salidas con precisión',
     ],
     demoCompleted: 0,
+    evalId: 'eval-8',
     subModules: [
       {
         type: 'teoria',
@@ -759,7 +815,7 @@ const LEVEL_BADGE: Record<string, string> = {
    COMPONENTE PRINCIPAL
 ══════════════════════════════════════════════════════════════════════════════ */
 interface CoursesProps {
-  onNavigate?: (page: PageKey) => void;
+  onNavigate?: (page: PageKey, param?: string) => void;
   /** Id de departamento (ver Department.id en DEPARTMENTS) para abrir su detalle directamente,
    *  usado por los accesos directos de "Áreas" en el sidebar (Simuladores). */
   initialDeptId?: string;
@@ -1017,7 +1073,7 @@ function DeptCard({ dept, onClick, locked }: { dept: Department; onClick: () => 
 /* ══════════════════════════════════════════════════════════════════════════════
    DETALLE DEL DEPARTAMENTO
 ══════════════════════════════════════════════════════════════════════════════ */
-function DeptDetail({ dept, onBack, onNavigate }: { dept: Department; onBack: () => void; onNavigate?: (page: PageKey) => void }) {
+function DeptDetail({ dept, onBack, onNavigate }: { dept: Department; onBack: () => void; onNavigate?: (page: PageKey, param?: string) => void }) {
   const [activeModule, setActiveModule] = useState<number | null>(null);
   const { showToast, toast } = useToast();
   const Icon = dept.icon;
@@ -1027,7 +1083,7 @@ function DeptDetail({ dept, onBack, onNavigate }: { dept: Department; onBack: ()
     if (dept.id === 'aforo' && type === 'documental') onNavigate?.('simulador-analisis-documental');
     else if (dept.id === 'aforo' && type === 'verificacion_fisica') onNavigate?.('simulador-verificacion-fisica');
     else if (type === 'practica') onNavigate?.('simulador-siga');
-    else if (type === 'evaluacion') onNavigate?.('evaluations');
+    else if (type === 'evaluacion') onNavigate?.('evaluations', dept.evalId);
     else if (type === 'teoria') showToast('Video reproducido (demo) — en producción abrirá el video real');
     else if (type === 'material') showToast('Material de estudio abierto (demo) — próximamente incluirá tratados y leyes descargables');
     else showToast('Visor documental abierto (demo) — en producción mostrará los documentos anotados');
