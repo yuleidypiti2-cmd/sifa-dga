@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Eye, EyeOff, AlertCircle, Hash, Users, GraduationCap, BarChart2, Award, Library, ArrowLeft } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { asset } from '../lib/media';
@@ -51,14 +51,51 @@ function DgaContainerBadge({ size = 120 }: { size?: number | string }) {
   );
 }
 
+/* ─── quita el fondo oscuro del PNG recortando por luminancia — no hay una
+   versión del logo con canal alfa real, así que se procesa una vez en el
+   navegador (canvas) y se cachea como data URL. Sirve para usarlo sobre
+   fondos claros sin la placa oscura sólida. ─────────────────────────────── */
+function useChromaKeyedLogo(src: string, darkThreshold = 14, softThreshold = 34): string | null {
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (!src) { setUrl(null); return; }
+    let cancelled = false;
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.drawImage(img, 0, 0);
+      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const d = imgData.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        if (lum <= darkThreshold) {
+          d[i + 3] = 0;
+        } else if (lum < softThreshold) {
+          d[i + 3] = Math.round(d[i + 3] * (lum - darkThreshold) / (softThreshold - darkThreshold));
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
+      if (!cancelled) setUrl(canvas.toDataURL('image/png'));
+    };
+    img.src = src;
+    return () => { cancelled = true; };
+  }, [src, darkThreshold, softThreshold]);
+  return url;
+}
+
 /* ─── logo SIFA — imagen completa (ícono + wordmark + subtítulo) ───────────
    `blend`: usa mix-blend-mode "screen" para que el fondo oscuro del PNG se
-   funda con el fondo oscuro de la página (sin necesitar una versión con
-   transparencia real) — pensado para usarse sobre fondos oscuros/de color.
-   Sin `blend`, se muestra en una placa oscura sólida — para usarse sobre
-   fondos claros (ej. la tarjeta blanca del formulario), donde blend con
-   blanco haría desaparecer todo el logo. ─────────────────────────────── */
-function SifaLogoBadge({ width = 340, radius = 20, padding = '18px 28px', blend = false }: { width?: number | string; radius?: number; padding?: string; blend?: boolean }) {
+   funda con el fondo oscuro de la página — pensado para fondos oscuros/de
+   color (con blanco, "screen" lava todo a blanco y el logo desaparece).
+   Sin `blend`, recorta el fondo oscuro por luminancia (useChromaKeyedLogo)
+   y se muestra sin placa — para usarse sobre fondos claros. ────────────── */
+function SifaLogoBadge({ width = 340, padding = '18px 28px', blend = false }: { width?: number | string; padding?: string; blend?: boolean }) {
+  const cutoutSrc = useChromaKeyedLogo(blend ? '' : asset('/sifa-logo-full.png'));
   if (blend) {
     return (
       <img
@@ -69,9 +106,9 @@ function SifaLogoBadge({ width = 340, radius = 20, padding = '18px 28px', blend 
     );
   }
   return (
-    <div style={{ background: '#050b1a', borderRadius: radius, padding, boxShadow: '0 10px 30px rgba(0,0,0,0.4)', display: 'inline-flex' }}>
+    <div style={{ padding, display: 'inline-flex' }}>
       <img
-        src={asset('/sifa-logo-full.png')}
+        src={cutoutSrc ?? asset('/sifa-logo-full.png')}
         alt="SIFA — Sistema Integral de Formación Aduanera"
         style={{ width, maxWidth: '80vw', height: 'auto', display: 'block' }}
       />
@@ -88,12 +125,12 @@ function LandingView({ onEnter }: { onEnter: () => void }) {
       {/* ── Bloque superior centrado ── */}
       <div className="flex-1 flex flex-col items-center justify-center text-center px-6" style={{ paddingBottom: 24 }}>
         <DgaContainerBadge size="clamp(96px, 9vw, 168px)" />
-        <div style={{ marginTop: -16 }}>
+        <div style={{ marginTop: 'clamp(-56px, -4.5vw, -28px)' }}>
           <SifaLogoBadge width="clamp(260px, 22vw, 480px)" blend />
         </div>
 
         {/* Línea decorativa con punto naranja */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '18px 0', width: 'clamp(180px, 16vw, 280px)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: 'clamp(-20px, -1.5vw, -6px) 0 18px', width: 'clamp(180px, 16vw, 280px)' }}>
           <div style={{ flex: 1, height: 1, background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.4))' }} />
           <div style={{ width: 7, height: 7, borderRadius: '50%', flexShrink: 0, background: '#f59e0b', boxShadow: '0 0 10px rgba(245,158,11,0.75)' }} />
           <div style={{ flex: 1, height: 1, background: 'linear-gradient(90deg, rgba(255,255,255,0.4), transparent)' }} />
@@ -285,7 +322,7 @@ export default function AuthPage() {
 
               {/* Logo en tarjeta — siempre visible */}
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: 22 }}>
-                <SifaLogoBadge width={180} radius={14} padding="10px 16px" />
+                <SifaLogoBadge width={180} padding="10px 16px" />
               </div>
 
               {/* Encabezado del formulario */}
