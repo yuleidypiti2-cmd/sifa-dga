@@ -76,9 +76,9 @@ function LandingView({ onEnter }: { onEnter: () => void }) {
     <div className="flex-1 flex flex-col animate-fade-in">
       {/* ── Bloque superior centrado ── */}
       <div className="flex-1 flex flex-col items-center justify-center text-center px-6" style={{ paddingBottom: 24 }}>
-        <DgaContainerBadge size={120} />
-        <div style={{ marginTop: -16 }}>
-          <SifaLogoBadge width={340} blend />
+        <DgaContainerBadge size={155} />
+        <div style={{ marginTop: -6 }}>
+          <SifaLogoBadge width={440} blend />
         </div>
 
         {/* Línea decorativa con punto naranja */}
