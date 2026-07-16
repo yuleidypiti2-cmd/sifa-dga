@@ -23,19 +23,30 @@ const STATS = [
 
 /* ─── badge circular del contenedor DGA — va arriba del logo SIFA, como en
    la portada oficial de referencia ─────────────────────────────────────── */
-function DgaContainerBadge({ size = 120 }: { size?: number }) {
+function DgaContainerBadge({ size = 120 }: { size?: number | string }) {
   return (
-    <div style={{
-      width: size, height: size, borderRadius: '50%',
-      background: '#fff', padding: 4,
-      boxShadow: '0 10px 24px rgba(0,0,0,0.35)',
-      display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-    }}>
-      <img
-        src={asset('/sifa-logo-container.jpeg')}
-        alt="Contenedor DGA"
-        style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }}
-      />
+    <div style={{ position: 'relative', width: size, height: size }}>
+      {/* delineado — arco azul parcial sobre un aro blanco, como en la portada oficial */}
+      <svg viewBox="0 0 100 100" style={{ position: 'absolute', inset: -7, width: 'calc(100% + 14px)', height: 'calc(100% + 14px)', pointerEvents: 'none' }}>
+        <circle cx="50" cy="50" r="47" fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth="3.5" />
+        <circle
+          cx="50" cy="50" r="47" fill="none"
+          stroke="#2563eb" strokeWidth="4" strokeLinecap="round"
+          strokeDasharray="90 205" strokeDashoffset="-103"
+        />
+      </svg>
+      <div style={{
+        width: '100%', height: '100%', borderRadius: '50%',
+        background: '#fff', padding: 4,
+        boxShadow: '0 10px 24px rgba(0,0,0,0.35)',
+        display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+      }}>
+        <img
+          src={asset('/sifa-logo-container.jpeg')}
+          alt="Contenedor DGA"
+          style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }}
+        />
+      </div>
     </div>
   );
 }
@@ -47,7 +58,7 @@ function DgaContainerBadge({ size = 120 }: { size?: number }) {
    Sin `blend`, se muestra en una placa oscura sólida — para usarse sobre
    fondos claros (ej. la tarjeta blanca del formulario), donde blend con
    blanco haría desaparecer todo el logo. ─────────────────────────────── */
-function SifaLogoBadge({ width = 340, radius = 20, padding = '18px 28px', blend = false }: { width?: number; radius?: number; padding?: string; blend?: boolean }) {
+function SifaLogoBadge({ width = 340, radius = 20, padding = '18px 28px', blend = false }: { width?: number | string; radius?: number; padding?: string; blend?: boolean }) {
   if (blend) {
     return (
       <img
@@ -76,13 +87,13 @@ function LandingView({ onEnter }: { onEnter: () => void }) {
     <div className="flex-1 flex flex-col animate-fade-in">
       {/* ── Bloque superior centrado ── */}
       <div className="flex-1 flex flex-col items-center justify-center text-center px-6" style={{ paddingBottom: 24 }}>
-        <DgaContainerBadge size={120} />
+        <DgaContainerBadge size="clamp(96px, 9vw, 168px)" />
         <div style={{ marginTop: -16 }}>
-          <SifaLogoBadge width={340} blend />
+          <SifaLogoBadge width="clamp(260px, 22vw, 480px)" blend />
         </div>
 
         {/* Línea decorativa con punto naranja */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '18px 0', width: 220 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '18px 0', width: 'clamp(180px, 16vw, 280px)' }}>
           <div style={{ flex: 1, height: 1, background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.4))' }} />
           <div style={{ width: 7, height: 7, borderRadius: '50%', flexShrink: 0, background: '#f59e0b', boxShadow: '0 0 10px rgba(245,158,11,0.75)' }} />
           <div style={{ flex: 1, height: 1, background: 'linear-gradient(90deg, rgba(255,255,255,0.4), transparent)' }} />
@@ -113,16 +124,16 @@ function LandingView({ onEnter }: { onEnter: () => void }) {
       </div>
 
       {/* ── Franja verde inferior — 4 accesos decorativos + footer ── */}
-      <div className="px-6 pb-7" style={{ paddingTop: 130 }}>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl mx-auto w-full">
+      <div className="px-6 pb-7" style={{ paddingTop: 'clamp(60px, 9vh, 140px)' }}>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-5xl mx-auto w-full">
           {INFO_CARDS.map((c) => (
             <div key={c.title} style={{ textAlign: 'center' }}>
               <div style={{
-                width: 68, height: 68, margin: '0 auto 14px', borderRadius: '50%',
+                width: 'clamp(60px, 5.5vw, 84px)', height: 'clamp(60px, 5.5vw, 84px)', margin: '0 auto 14px', borderRadius: '50%',
                 background: 'rgba(255,255,255,0.20)', border: '2px solid rgba(255,255,255,0.35)',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
               }}>
-                <c.icon style={{ width: 30, height: 30, color: '#fff' }} />
+                <c.icon style={{ width: '44%', height: '44%', color: '#fff' }} />
               </div>
               <div style={{ color: '#fff', fontWeight: 800, fontSize: 14.5, letterSpacing: '0.6px', marginBottom: 6 }}>
                 {c.title}
